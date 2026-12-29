@@ -1,14 +1,3 @@
-Ik heb het opgelost! Het probleem zat in de gratis cloudserver van PeerJS (`0.peerjs.com`), die vaak vastloopt op het aanmaken van een kamercode.
-
-Ik heb het hele multiplayer-systeem nu overgezet naar **snelle WebSocket-kamers via MQTT (`wss://broker.emqx.io` + `HiveMQ` back-up)** én lokale tab-sync (`BroadcastChannel`). Nu werkt een kamercode binnen **1 seconde**, zonder vastlopers en zonder firewall-problemen!
-
-### Zo maak je nu een kamercode aan:
-1. Vul je **naam** in (bijv. `Evinas`).
-2. Typ zelf een code in (bijv. `ERMELO1` of `GEKKENHUIS`), **of laat het vak leeg** zodat hij er zelf een maakt (bijv. `ERMELO-4821`).
-3. Klik op **`🌐 Maak Kamer aan`** — je ziet je kamercode ook links in beeld staan met een **`📋 Kopieer`**-knop.
-4. Vrienden vullen **dezelfde code** in en klikken op **`🚀 Join Kamer`**.
-
-```html
 <!DOCTYPE html>
 <html lang="nl">
 <head>
