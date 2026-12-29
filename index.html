@@ -1,13 +1,3 @@
-Ik heb het hele kamersysteem omgebouwd zodat het nu betrouwbaar werkt (ook op school- of bedrijfsnetwerken via **poort 443** + Cloudflare CDN) én precies doet wat je vroeg:
-
-### Wat er nu nieuw is in de Multiplayer-lobby:
-* **Lijst met Online Kamers:** Zodra je het startscherm (of `[P]` Pauzemenu) opent, zie je live alle aangemaakte kamers die op dat moment online zijn, inclusief de hostnaam en het aantal spelers (**maximaal 15 spelers** per kamer, bij 15/15 staat hij op **VOL**).
-* **Zelf een kamer aanmaken met eigen code:** De maker vult zijn **naam**, **kamernaam** en een **kamercode** in en klikt op **`🌐 Maak Kamer aan`**.
-* **Code invoeren bij Joinen:** De kamercode wordt niet openbaar getoond in de lijst. Als iemand op **`🚀 Join`** klikt bij jouw kamer, moet diegene eerst jouw **kamercode invoeren** voordat hij binnenkomt.
-
-Vervang op GitHub de inhoud van **`index.html`** met deze code (klik op `index.html` → potloodje → `Ctrl+A` → plakken → **Commit changes**):
-
-```html
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -2356,7 +2346,5 @@ animate();
 })();
 </script>
 </body>
-</html>
-```
+</html> 
 
-*(Opmerking: na het opslaan op GitHub even 30 seconden wachten en de pagina op `https://jessevanderbendschool-cpu.github.io/ermelo-game/` verversen met `Ctrl+F5` of `Shift+F5` zodat hij de nieuwe versie laadt!)*
