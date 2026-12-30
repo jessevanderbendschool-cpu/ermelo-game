@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -81,7 +82,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   <div class="hud-row"><span>Losse Peuken / Shag:</span> <span class="hud-val" id="uiPeuken">5</span></div>
   <div class="hud-row"><span>Fabriek Machines:</span> <span class="hud-val" id="uiMachines">1 / 6</span></div>
   <div class="hud-row"><span>Wiet (g) / Joints:</span> <span class="hud-val"><span id="uiWiet">1</span> / <span id="uiJoints">1</span></span></div>
-  <div class="hud-row"><span>Bier / Drank:</span> <span class="hud-val" id="uiDrank">1</span></div>
+  <div class="hud-row"><span>Bier / Cocktails:</span> <span class="hud-val" id="uiDrank">1</span></div>
   <div class="hud-row"><span>Chinees Eten:</span> <span class="hud-val" style="color:#fca5a5" id="uiChinees">0</span></div>
 </div>
 
@@ -94,7 +95,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   <div class="slot active" data-slot="0"><b>[1] Hand</b>Leeg</div>
   <div class="slot" data-slot="1"><b>[2] Peuk</b>Pakje &amp; Aansteker</div>
   <div class="slot" data-slot="2"><b>[3] Joint</b>Smoken (F)</div>
-  <div class="slot" data-slot="3"><b>[4] Bierfles</b>Drinken (F)</div>
+  <div class="slot" data-slot="3"><b>[4] Drank</b>Drinken (F)</div>
   <div class="slot" data-slot="4"><b>[5] Chinees</b>Eten (F)</div>
 </div>
 
@@ -107,7 +108,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   <div class="intro-top">
     <div class="lt-flag-wave"><span style="background:#ffb81c"></span><span style="background:#046a38"></span><span style="background:#be3a34"></span></div>
     <h1>EVINAS GREVAS — LEVEN IN ERMELO</h1>
-    <p>Speel solo of <b>Multiplayer (max. 15 spelers)</b>! Maak je eigen <b>Avatar</b> (haar, baard, physique &amp; kleding), zie wat anderen vasthouden, bezoek <b>Strand Horst</b> &amp; surfer <b>Samuel</b>, en haal eten bij <b>Ling Ling</b>!</p>
+    <p>Speel solo of <b>Multiplayer (max. 15)</b>! Met <b>Bruine Kroeg</b> (<b>André Hazes</b> live &amp; <b>Jermaine Wattimena</b> darts), <b>Beachbar Costa Rica</b>, surfer <b>Samuel</b>, <b>Afhaalchinees Ling Ling</b>, <b>Tabakswinkel</b> &amp; <b>Poolse bovenburen</b>!</p>
     <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
       <button class="btn btn-blue" id="openAvatarStartBtn" style="font-size:12px;padding:6px 13px;">👤 Avatar Aanpassen</button>
       <button class="btn btn-secondary" id="musicToggleBtn" style="font-size:11.5px;padding:6px 12px;">🎵 Litouwse Muziek</button>
@@ -130,7 +131,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
       </div>
       <div class="mp-panel">
         <h3><span>📋 Online Kamers</span><span id="lobbyNetStatus" style="font-size:11px;color:#fde047;">⏳ Verbinden...</span></h3>
-        <div class="room-list" id="roomListBox"><div style="color:#94a3b8;font-size:12px;text-align:center;padding:14px 0;">Nog geen kamers online. Maak er links één aan!</div></div>
+        <div class="room-list" id="roomListBox"><div style="color:#94a3b8;font-size:12px;text-align:center;padding:14px 0;">Nog geen kamers online.</div></div>
       </div>
     </div>
     <div id="mpIntroFeedback" style="font-size:12px;color:#fde047;font-weight:700;">🔒 Beveiligd &bull; Local Save &bull; Poort 443 Live Lobby</div>
@@ -143,86 +144,85 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.18.1/mqtt.min.js"></script>
 <script>if(typeof mqtt==='undefined')document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"><\/scr'+'ipt>');</script>
 <script>
-const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-window.onerror = (m,s,l) => { const f=document.getElementById('mpIntroFeedback'); if(f){f.style.color='#f87171';f.textContent='⚠ Fout (r.'+l+'): '+m;} };
+const PRISTINE_HTML='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+window.onerror=(m,s,l)=>{const f=document.getElementById('mpIntroFeedback');if(f){f.style.color='#f87171';f.textContent='⚠ Fout (r.'+l+'): '+m;}};
 
 (function(){
 'use strict';
-const $ = id => document.getElementById(id);
-if(typeof THREE==='undefined'){ $('mpIntroFeedback').textContent='⚠ Three.js laadt niet (geen internet?).'; return; }
-
+const $=id=>document.getElementById(id);
+if(typeof THREE==='undefined'){$('mpIntroFeedback').textContent='⚠ Three.js laadt niet.';return;}
 document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase(); if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c','k'].includes(k))||(e.ctrlKey&&['u','s'].includes(k))){e.preventDefault();return false;}});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c','k'].includes(k))||(e.ctrlKey&&['u','s'].includes(k))){e.preventDefault();return false;}});
 
 const SAVE_KEY='evinas_ermelo_secure_save_v2', AVATAR_KEY='evinas_ermelo_avatar_v1', SALT='EVINAS_LT_ERMELO_2026_SIG';
-const hashStr = s => { let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return (h>>>0).toString(36); };
-const shadeHex = (hex,amt) => ((Math.max(0,Math.min(255,((hex>>16)&255)+amt))<<16)|(Math.max(0,Math.min(255,((hex>>8)&255)+amt))<<8)|Math.max(0,Math.min(255,(hex&255)+amt)));
-const hexToCss = h => '#'+(h>>>0).toString(16).padStart(6,'0');
-const cssToHex = c => parseInt(c.replace('#',''),16)||0;
+const hashStr=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
+const shadeHex=(h,a)=>((Math.max(0,Math.min(255,((h>>16)&255)+a))<<16)|(Math.max(0,Math.min(255,((h>>8)&255)+a))<<8)|Math.max(0,Math.min(255,(h&255)+a)));
+const hexToCss=h=>'#'+(h>>>0).toString(16).padStart(6,'0'), cssToHex=c=>parseInt(c.replace('#',''),16)||0;
 
-const defaultAvatar = { skinColor:0xf1c27d, hairStyle:'middenscheiding', hairColor:0x4a3728, beardStyle:'geen', beardColor:0x4a3728, physique:'normaal', outfitStyle:'tshirt', shirtColor:0x0284c7, pantsColor:0x1e293b };
-let myAvatar = {...defaultAvatar};
-try { const av=JSON.parse(localStorage.getItem(AVATAR_KEY)||'null'); if(av) myAvatar={...defaultAvatar,...av}; } catch(e){}
-const saveMyAvatar = () => { try{localStorage.setItem(AVATAR_KEY,JSON.stringify(myAvatar));}catch(e){} };
+const defaultAvatar={skinColor:0xf1c27d,hairStyle:'middenscheiding',hairColor:0x4a3728,beardStyle:'geen',beardColor:0x4a3728,physique:'normaal',outfitStyle:'tshirt',shirtColor:0x0284c7,pantsColor:0x1e293b};
+let myAvatar={...defaultAvatar}; try{const av=JSON.parse(localStorage.getItem(AVATAR_KEY)||'null');if(av)myAvatar={...defaultAvatar,...av};}catch(e){}
+const saveMyAvatar=()=>{try{localStorage.setItem(AVATAR_KEY,JSON.stringify(myAvatar));}catch(e){}};
 
-const CHINEES_DISHES = [
-  {key:'fuyhanghai',name:'Fu Yhang Hai',price:12,msg:'Mmm, heerlijke warme Fu Yhang Hai van Ling Ling!'},
+const CHINEES_DISHES=[
+  {key:'fuyhanghai',name:'Fu Yhang Hai',price:12,msg:'Mmm, heerlijke Fu Yhang Hai van Ling Ling!'},
   {key:'kroepoek',name:'Kroepoek',price:4,msg:'Lekker knapperige Kroepoek! *krak*'},
   {key:'nasi',name:'Nasi',price:10,msg:'Stevige bak Nasi naar binnen gewerkt!'},
   {key:'bami',name:'Bami',price:10,msg:'Lekkere Bami van de Afhaalchinees!'},
   {key:'satestokjes',name:'Satéstokjes',price:7,msg:'Heerlijke Satéstokjes met pindasaus!'}
 ];
-
-const state = {
+const state={
   day:1,dayTimer:0,dayLength:75,money:150,tabak:60,sloffen:1,pakjes:2,peuken:5,machines:1,maxMachines:6,machineTimer:0,wiet:1,joints:1,drank:1,
   chinees:{fuyhanghai:0,kroepoek:0,nasi:0,bami:0,satestokjes:0},activeSlot:0,highLevel:0,drunkLevel:0,tvOn:true,
   scooterStolen:false,ownedCar:null,activeVehicle:null,vehSpeed:0,modalOpen:false,started:false,muted:false,chatOpen:false,
   putinActive:false,putinDeliveredToday:false,vmPhase:'idle',vmTimer:0,cigPuffsLeft:0,jointPuffsLeft:0,omaBetActive:false,
   missions:{machine:false,slof:false,joint:false,scooter:false,darts:false,car:false,strand:false,chinees:false}
 };
-const getTotalChinees = () => CHINEES_DISHES.reduce((s,d)=>s+(state.chinees[d.key]||0),0);
+const getTotalChinees=()=>CHINEES_DISHES.reduce((s,d)=>s+(state.chinees[d.key]||0),0);
 function getHeldItemKey(){
-  if(state.activeSlot===1&&(state.peuken>0||state.pakjes>0||state.sloffen>0||['pull','light','puff','lit'].includes(state.vmPhase))) return ['lit','puff'].includes(state.vmPhase)?'cig_lit':'cig';
-  if(state.activeSlot===2&&(state.joints>0||['light_joint','puff_joint','lit_joint'].includes(state.vmPhase))) return ['lit_joint','puff_joint'].includes(state.vmPhase)?'joint_lit':'joint';
-  if(state.activeSlot===3&&state.drank>0) return 'beer';
-  if(state.activeSlot===4&&getTotalChinees()>0) return 'chinese';
-  return 'none';
+  if(state.activeSlot===1&&(state.peuken>0||state.pakjes>0||state.sloffen>0||['pull','light','puff','lit'].includes(state.vmPhase)))return['lit','puff'].includes(state.vmPhase)?'cig_lit':'cig';
+  if(state.activeSlot===2&&(state.joints>0||['light_joint','puff_joint','lit_joint'].includes(state.vmPhase)))return['lit_joint','puff_joint'].includes(state.vmPhase)?'joint_lit':'joint';
+  if(state.activeSlot===3&&state.drank>0)return'beer';
+  if(state.activeSlot===4&&getTotalChinees()>0)return'chinese';
+  return'none';
 }
 
-function saveGame(){ try{ const raw=JSON.stringify({day:state.day,money:state.money,tabak:state.tabak,sloffen:state.sloffen,pakjes:state.pakjes,peuken:state.peuken,machines:state.machines,wiet:state.wiet,joints:state.joints,drank:state.drank,chinees:state.chinees,scooterStolen:state.scooterStolen,ownedCar:state.ownedCar,missions:state.missions}); localStorage.setItem(SAVE_KEY,JSON.stringify({raw,sig:hashStr(raw+SALT)})); }catch(e){} }
-function loadGameCheck(){ try{ const p=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return (p&&p.raw&&hashStr(p.raw+SALT)===p.sig)?JSON.parse(p.raw):null; }catch(e){return null;} }
+function saveGame(){try{const raw=JSON.stringify({day:state.day,money:state.money,tabak:state.tabak,sloffen:state.sloffen,pakjes:state.pakjes,peuken:state.peuken,machines:state.machines,wiet:state.wiet,joints:state.joints,drank:state.drank,chinees:state.chinees,scooterStolen:state.scooterStolen,ownedCar:state.ownedCar,missions:state.missions});localStorage.setItem(SAVE_KEY,JSON.stringify({raw,sig:hashStr(raw+SALT)}));}catch(e){}}
+function loadGameCheck(){try{const p=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return(p&&p.raw&&hashStr(p.raw+SALT)===p.sig)?JSON.parse(p.raw):null;}catch(e){return null;}}
 function applySavedData(d){
   if(!d)return;
   Object.assign(state,{day:d.day||1,money:d.money??150,tabak:d.tabak??60,sloffen:d.sloffen??1,pakjes:d.pakjes??2,peuken:d.peuken??5,machines:Math.min(6,d.machines||1),wiet:d.wiet??1,joints:d.joints??1,drank:d.drank??1,scooterStolen:!!d.scooterStolen,ownedCar:d.ownedCar||null});
-  if(d.chinees) state.chinees={...state.chinees,...d.chinees};
-  if(d.missions) state.missions={...state.missions,...d.missions};
+  if(d.chinees)state.chinees={...state.chinees,...d.chinees}; if(d.missions)state.missions={...state.missions,...d.missions};
   updateFactoryMachines();
-  if(state.ownedCar&&playerCarMesh){ const c=state.ownedCar==='gti'?0xdc2626:0x16a34a; playerCarMesh.children[0].material.color.setHex(c); playerCarMesh.children[1].material.color.setHex(c); playerCarMesh.visible=true; }
+  if(state.ownedCar&&playerCarMesh){const c=state.ownedCar==='gti'?0xdc2626:0x16a34a;playerCarMesh.children[0].material.color.setHex(c);playerCarMesh.children[1].material.color.setHex(c);playerCarMesh.visible=true;}
 }
-function completeMission(k,lbl){ if(state.missions[k])return; state.missions[k]=true; state.money+=25; playCash(); speakLine("Missie Voltooid! (+€25)",lbl); saveGame(); updateHUD(); }
+function completeMission(k,lbl){if(state.missions[k])return;state.missions[k]=true;state.money+=25;playCash();speakLine("Missie Voltooid! (+€25)",lbl);saveGame();updateHUD();}
 function renderMissions(){
-  const it=[['machine','Koop extra machine (€100)'],['slof','Verkoop Slof op straat (€250)'],['joint','Rol joint aan rolltafel'],['scooter','Steel & rijd op scooter'],['darts','Versla Jermaine met darten'],['car','Koop auto bij Vakgarage Verheul'],['strand','Chill met Samuel (Strand Horst)'],['chinees','Haal eten bij Ling Ling']];
+  const it=[['machine','Koop extra machine (€100)'],['slof','Verkoop Slof op straat (€250)'],['joint','Rol joint aan rolltafel'],['scooter','Steel & rijd op scooter'],['darts','Versla Jermaine in de Kroeg'],['car','Koop auto bij Vakgarage Verheul'],['strand','Chill met Samuel (Strand Horst)'],['chinees','Haal eten bij Ling Ling']];
   $('missionsList').innerHTML=it.map(([k,t])=>`<div class="${state.missions[k]?'m-done':''}">${state.missions[k]?'✅':'⬜'} ${t}</div>`).join('');
 }
 
 let audioCtx=null, ltMusicPlaying=false, ltMusicInterval=null;
-function initAudio(){ if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume(); }
-function playTone(f,dur,type='sine',vol=0.08,del=0){ if(!audioCtx||state.muted)return; const n=audioCtx.currentTime+del,o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type=type; o.frequency.setValueAtTime(f,n); g.gain.setValueAtTime(.001,n); g.gain.linearRampToValueAtTime(vol,n+.02); g.gain.exponentialRampToValueAtTime(.001,n+dur); o.connect(g); g.connect(audioCtx.destination); o.start(n); o.stop(n+dur+.02); }
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
+function playTone(f,dur,type='sine',vol=.08,del=0){if(!audioCtx||state.muted)return;const n=audioCtx.currentTime+del,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(vol,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+dur+.02);}
 const ltMelody=[[329.63,2,110],[392,1,110],[440,2,110],[440,1,164.81],[523.25,2,130.81],[493.88,1,130.81],[440,2,110],[392,1,98],[329.63,2,110],[392,1,110],[440,2,146.83],[392,1,146.83],[329.63,2,164.81],[293.66,1,146.83],[220,3,110],[440,2,110],[523.25,1,130.81],[587.33,2,146.83],[523.25,1,146.83],[493.88,2,164.81],[440,1,164.81],[392,2,196],[329.63,1,164.81],[440,2,110],[392,1,98],[329.63,2,164.81],[293.66,1,146.83],[220,3,110]];
 let ltIdx=0;
-function startLtMusic(){ initAudio(); if(ltMusicPlaying)return; ltMusicPlaying=true; $('musicToggleBtn').textContent='🎵 Litouwse Muziek: AAN'; const t=()=>{if(!ltMusicPlaying)return;const[f,d,b]=ltMelody[ltIdx],s=d*.26;playTone(f,s*.95,'triangle',.07);playTone(f*1.004,s*.9,'sawtooth',.02);playTone(b,s*.9,'triangle',.065);ltIdx=(ltIdx+1)%ltMelody.length;ltMusicInterval=setTimeout(t,s*1000);}; t(); }
-function stopLtMusic(){ ltMusicPlaying=false; clearTimeout(ltMusicInterval); $('musicToggleBtn').textContent='🎵 Litouwse Muziek'; }
-function downloadGameFile(){ const b=new Blob([PRISTINE_HTML],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a'); a.href=u; a.download='Evinas_Grevas_Ermelo_Multiplayer.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1000); }
-function toggleFullscreen(){ if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); }
-$('musicToggleBtn').onclick=e=>{e.stopPropagation(); ltMusicPlaying?stopLtMusic():startLtMusic();};
-$('fullscreenBtn').onclick=e=>{e.stopPropagation(); toggleFullscreen();};
-$('downloadSelfBtn').onclick=e=>{e.stopPropagation(); downloadGameFile();};
+function startLtMusic(){initAudio();if(ltMusicPlaying)return;ltMusicPlaying=true;$('musicToggleBtn').textContent='🎵 Litouwse Muziek: AAN';const t=()=>{if(!ltMusicPlaying)return;const[f,d,b]=ltMelody[ltIdx],s=d*.26;playTone(f,s*.95,'triangle',.07);playTone(f*1.004,s*.9,'sawtooth',.02);playTone(b,s*.9,'triangle',.065);ltIdx=(ltIdx+1)%ltMelody.length;ltMusicInterval=setTimeout(t,s*1000);};t();}
+function stopLtMusic(){ltMusicPlaying=false;clearTimeout(ltMusicInterval);$('musicToggleBtn').textContent='🎵 Litouwse Muziek';}
+function downloadGameFile(){const b=new Blob([PRISTINE_HTML],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Evinas_Grevas_Ermelo_Multiplayer.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}
+$('musicToggleBtn').onclick=e=>{e.stopPropagation();ltMusicPlaying?stopLtMusic():startLtMusic();};
+$('fullscreenBtn').onclick=e=>{e.stopPropagation();toggleFullscreen();};
+$('downloadSelfBtn').onclick=e=>{e.stopPropagation();downloadGameFile();};
 window.addEventListener('pointerdown',()=>{if(!state.started&&!ltMusicPlaying)startLtMusic();},{once:true});
 
 const playCash=()=>{playTone(880,.09,'triangle',.1);playTone(1320,.18,'triangle',.1,.08);};
 const playLighterClick=()=>{playTone(1400,.03,'square',.05);playTone(1850,.04,'sawtooth',.04,.04);};
-function playPuff(){ if(!audioCtx||state.muted)return; const n=audioCtx.sampleRate*.35,b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=b.getChannelData(0); for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n); const s=audioCtx.createBufferSource();s.buffer=b; const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=620; const g=audioCtx.createGain();g.gain.value=.14;s.connect(fl);fl.connect(g);g.connect(audioCtx.destination);s.start(); }
-function speakLine(sp,txt,v=false,p=0.8){ $('dialogueSpeaker').textContent=sp; $('dialogueText').textContent=txt; $('dialogueBanner').style.display='block'; clearTimeout(window._dlgT); window._dlgT=setTimeout(()=>{$('dialogueBanner').style.display='none';},5500); if(v&&!state.muted&&'speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='nl-NL';u.pitch=p;speechSynthesis.speak(u);}catch(e){}} }
+function playPuff(){if(!audioCtx||state.muted)return;const n=audioCtx.sampleRate*.35,b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=audioCtx.createBufferSource();s.buffer=b;const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=620;const g=audioCtx.createGain();g.gain.value=.14;s.connect(fl);fl.connect(g);g.connect(audioCtx.destination);s.start();}
+function speakLine(sp,txt,v=false,p=0.8,lang='nl-NL'){
+  $('dialogueSpeaker').textContent=sp; $('dialogueText').textContent=txt; $('dialogueBanner').style.display='block';
+  clearTimeout(window._dlgT); window._dlgT=setTimeout(()=>{$('dialogueBanner').style.display='none';},5500);
+  if(v&&!state.muted&&'speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.pitch=p;speechSynthesis.speak(u);}catch(e){}}
+}
 
 // THREE.JS SETUP + HELPERS
 const canvas=$('gameCanvas'), renderer=new THREE.WebGLRenderer({canvas,antialias:true});
@@ -245,15 +245,15 @@ const packTex=mkTex(128,180,ctx=>{ctx.fillStyle='#b91c1c';ctx.fillRect(0,0,128,1
 const dartTex=mkTex(256,256,ctx=>{ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(128,128,124,0,Math.PI*2);ctx.fill();for(let i=0;i<20;i++){const a1=(i/20)*Math.PI*2-Math.PI/20,a2=((i+1)/20)*Math.PI*2-Math.PI/20;ctx.fillStyle=i%2===0?'#111827':'#f5f0dc';ctx.beginPath();ctx.moveTo(128,128);ctx.arc(128,128,104,a1,a2);ctx.closePath();ctx.fill();ctx.fillStyle=i%2===0?'#dc2626':'#16a34a';ctx.beginPath();ctx.arc(128,128,104,a1,a2);ctx.arc(128,128,94,a2,a1,true);ctx.fill();ctx.beginPath();ctx.arc(128,128,62,a1,a2);ctx.arc(128,128,52,a2,a1,true);ctx.fill();}ctx.fillStyle='#16a34a';ctx.beginPath();ctx.arc(128,128,16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(128,128,7,0,Math.PI*2);ctx.fill();});
 
 const matBrickRed=new THREE.MeshStandardMaterial({map:mkBrick(152,66,46),roughness:.88}), matBrickBrown=new THREE.MeshStandardMaterial({map:mkBrick(118,72,54),roughness:.88}), matBrickDark=new THREE.MeshStandardMaterial({map:mkBrick(102,58,52),roughness:.9}), matBrickChina=new THREE.MeshStandardMaterial({map:mkBrick(168,42,36),roughness:.84});
-const matPlaster=M(0xebe4d8), matCoffeeWall=M(0xd9ecd0), matWood=new THREE.MeshStandardMaterial({map:woodTex,roughness:.78}), matRoof=new THREE.MeshStandardMaterial({map:roofTex,roughness:.85}), matKozijn=M(0xf8fafc,.6), matPackTex=new THREE.MeshStandardMaterial({map:packTex,roughness:.55}), matCardboard=M(0xc2935b,.9), matGlass=new THREE.MeshStandardMaterial({color:0x99d9ff,transparent:true,opacity:.36,roughness:.08,metalness:.15});
+const matPlaster=M(0xebe4d8), matCoffeeWall=M(0xd9ecd0), matPubWall=M(0x5c361d), matPubDark=M(0x3b2110), matWood=new THREE.MeshStandardMaterial({map:woodTex,roughness:.78}), matRoof=new THREE.MeshStandardMaterial({map:roofTex,roughness:.85}), matKozijn=M(0xf8fafc,.6), matPackTex=new THREE.MeshStandardMaterial({map:packTex,roughness:.55}), matCardboard=M(0xc2935b,.9), matGlass=new THREE.MeshStandardMaterial({color:0x99d9ff,transparent:true,opacity:.36,roughness:.08,metalness:.15});
 
 const colliders=[], interactables=[];
 function addBox(x1,z1,x2,z2,y1,y2,mat,col=true){ const a=Math.min(x1,x2),b=Math.max(x1,x2),c=Math.min(z1,z2),d=Math.max(z1,z2),m=B(b-a,y2-y1,d-c,mat,(a+b)/2,y1+(y2-y1)/2,(c+d)/2); m.castShadow=m.receiveShadow=true; scene.add(m); if(col)colliders.push({minX:a,maxX:b,minZ:c,maxZ:d}); return m; }
 const addWall=(x1,z1,x2,z2,h,m)=>addBox(x1,z1,x2,z2,0,h,m,true);
 function addDoorWall(x1,z1,x2,z2,ds,de,h,dh,m){ addBox(x1,z1,ds,z2,0,h,m,true); addBox(de,z1,x2,z2,0,h,m,true); addBox(ds,z1,de,z2,dh,h,m,false); }
-function addWin(x1,z1,x2,z2,ws,we,h,wb,wt,m,s='z'){
-  if(s==='z'){ addBox(x1,z1,ws,z2,0,h,m,true);addBox(we,z1,x2,z2,0,h,m,true);addBox(ws,z1,we,z2,0,wb,m,true);addBox(ws,z1,we,z2,wt,h,m,false);colliders.push({minX:Math.min(ws,we),maxX:Math.max(ws,we),minZ:Math.min(z1,z2),maxZ:Math.max(z1,z2)});const zm=(z1+z2)/2;addBox(ws,zm-.14,we,zm+.14,wb,wb+.08,matKozijn,false);addBox(ws,zm-.14,we,zm+.14,wt-.08,wt,matKozijn,false);addBox(ws+.05,zm-.03,we-.05,zm+.03,wb+.06,wt-.06,matGlass,false); }
-  else { addBox(x1,z1,x2,ws,0,h,m,true);addBox(x1,we,x2,z2,0,h,m,true);addBox(x1,ws,x2,we,0,wb,m,true);addBox(x1,ws,x2,we,wt,h,m,false);colliders.push({minX:Math.min(x1,x2),maxX:Math.max(x1,x2),minZ:Math.min(ws,we),maxZ:Math.max(ws,we)});const xm=(x1+x2)/2;addBox(xm-.14,ws,xm+.14,we,wb,wb+.08,matKozijn,false);addBox(xm-.14,ws,xm+.14,we,wt-.08,wt,matKozijn,false);addBox(xm-.03,ws+.05,xm+.03,we-.05,wb+.06,wt-.06,matGlass,false); }
+function addWin(x1,z1,x2,z2,ws,we,h,wb,wt,m,s='z',yb=0){
+  if(s==='z'){ addBox(x1,z1,ws,z2,yb,h,m,yb<2);addBox(we,z1,x2,z2,yb,h,m,yb<2);addBox(ws,z1,we,z2,yb,wb,m,yb<2);addBox(ws,z1,we,z2,wt,h,m,false);if(yb<2)colliders.push({minX:Math.min(ws,we),maxX:Math.max(ws,we),minZ:Math.min(z1,z2),maxZ:Math.max(z1,z2)});const zm=(z1+z2)/2;addBox(ws,zm-.14,we,zm+.14,wb,wb+.08,matKozijn,false);addBox(ws,zm-.14,we,zm+.14,wt-.08,wt,matKozijn,false);addBox(ws+.05,zm-.03,we-.05,zm+.03,wb+.06,wt-.06,matGlass,false); }
+  else { addBox(x1,z1,x2,ws,yb,h,m,yb<2);addBox(x1,we,x2,z2,yb,h,m,yb<2);addBox(x1,ws,x2,we,yb,wb,m,yb<2);addBox(x1,ws,x2,we,wt,h,m,false);if(yb<2)colliders.push({minX:Math.min(x1,x2),maxX:Math.max(x1,x2),minZ:Math.min(ws,we),maxZ:Math.max(ws,we)});const xm=(x1+x2)/2;addBox(xm-.14,ws,xm+.14,we,wb,wb+.08,matKozijn,false);addBox(xm-.14,ws,xm+.14,we,wt-.08,wt,matKozijn,false);addBox(xm-.03,ws+.05,xm+.03,we-.05,wb+.06,wt-.06,matGlass,false); }
 }
 const addSign=(x,y,z,ry,t,s,bg,fg,w=4.4,h=1.15)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:mkSign(t,s,bg,fg)}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);};
 const addRoof=(cx,cz,w,d,yb,h=2.6,m=matRoof)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();const o=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m);o.position.set(cx,yb,cz-d/2);o.castShadow=true;scene.add(o);};
@@ -270,7 +270,7 @@ for(let i=0;i<42;i++){const m=new THREE.Mesh(dG,dM),a=Math.random()*Math.PI*2,s=
 [[-7,-7,Math.PI/4],[7,-7,-Math.PI/4],[-7,7,3*Math.PI/4],[7,7,-3*Math.PI/4]].forEach(([x,z,r])=>{const g=new THREE.Group();g.add(B(2.2,.14,.65,matWood,0,.48,0),B(2.2,.55,.12,matWood,0,.8,-.26));g.position.set(x,0,z);g.rotation.y=r;scene.add(g);});
 [[-12,-12],[12,-12],[-12,12],[9.2,12]].forEach(([x,z])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,4.4,8),M(0x1e293b)),b=new THREE.Mesh(new THREE.SphereGeometry(.28,10,10),new THREE.MeshBasicMaterial({color:0xfef08a}));p.position.set(x,2.2,z);b.position.set(x,4.5,z);scene.add(p,b);});
 [[-15.5,-15.5],[15.5,-15.5],[-15.5,15.5],[8.2,16.5]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.6,8),M(0x5c3a21)),l=new THREE.Mesh(new THREE.DodecahedronGeometry(1.75,1),M(0x2d6a4f,.9));t.position.set(x,1.3,z);l.position.set(x,3.6,z);scene.add(t,l);colliders.push({minX:x-.5,maxX:x+.5,minZ:z-.5,maxZ:z+.5});});
-addSign(0,2.4,-22.5,0,"WELKOM IN ERMELO","Dorpsplein, Afhaalchinees & Strand Horst","#0f172a","#38bdf8",4.2,1.0);
+addSign(0,2.4,-22.5,0,"WELKOM IN ERMELO","Bruine Kroeg, Afhaalchinees & Beachbar Costa Rica","#0f172a","#38bdf8",4.6,1.0);
 
 function createBeerBottle(gc=0x15803d,lc=0xfef08a){
   const g=new THREE.Group(), pts=[new THREE.Vector2(0,0),new THREE.Vector2(.036,0),new THREE.Vector2(.036,.13),new THREE.Vector2(.025,.165),new THREE.Vector2(.013,.195),new THREE.Vector2(.013,.245),new THREE.Vector2(.016,.25),new THREE.Vector2(.014,.256),new THREE.Vector2(0,.256)];
@@ -283,13 +283,25 @@ function createCarMesh(col=0xdc2626){
   return car;
 }
 
-// EVINAS HUIS & AFHAALCHINEES
+// EVINAS HUIS + TWEEDE VERDIEPING (POOLSE BOVENBUREN)
 {
-  const H=4.2; addBox(-12,-30,-6,-24,0,.08,matWood,false); addBox(-22,-37,-6,-30,0,.08,matWood,false); addBox(-12,-30,-6,-24,H,H+.25,matPlaster,false); addBox(-22,-37,-6,-30,H,H+.25,matPlaster,false);
-  addRoof(-9,-27,6.6,6.4,H+.25,2); addRoof(-14,-33.5,16.6,7.6,H+.25,2.4);
+  const H=4.2, H2=7.5;
+  // Begane grond
+  addBox(-12,-30,-6,-24,0,.08,matWood,false); addBox(-22,-37,-6,-30,0,.08,matWood,false);
+  addBox(-12,-30,-6,-24,H,H+.25,matPlaster,false); addBox(-22,-37,-6,-30,H,H+.25,matPlaster,false);
   addDoorWall(-12.2,-24.2,-5.8,-23.8,-10.3,-7.7,H,2.8,matBrickRed); addWin(-6.2,-37.2,-5.8,-23.8,-35,-31.8,H,1,2.6,matBrickRed,'x'); addWall(-22.2,-37.2,-5.8,-36.8,H,matBrickRed);
   addWin(-22.2,-37.2,-21.8,-29.8,-35.2,-32.2,H,1.1,2.5,matBrickRed,'x'); addWin(-22.2,-30.2,-11.8,-29.8,-18.8,-14.8,H,1,2.6,matBrickRed,'z'); addWall(-12.2,-30.2,-11.8,-23.8,H,matBrickRed);
-  addSign(-9,3.4,-23.7,0,"HUIS VAN EVINAS","Kamer (L-Formaat) - Litouwen","#1e293b","#ffb81c",3.6,.9);
+  // 2e verdieping (Poolse buren) + balkon + dak bovenop
+  addWin(-12.2,-24.2,-5.8,-23.8,-10.8,-7.2,H2,5.0,6.6,matBrickRed,'z',H+.25);
+  addBox(-6.2,-37.2,-5.8,-23.8,H+.25,H2,matBrickRed,false); addBox(-22.2,-37.2,-5.8,-36.8,H+.25,H2,matBrickRed,false);
+  addBox(-22.2,-37.2,-21.8,-29.8,H+.25,H2,matBrickRed,false); addWin(-22.2,-30.2,-11.8,-29.8,-18.8,-14.8,H2,5.2,6.6,matBrickRed,'z',H+.25); addBox(-12.2,-30.2,-11.8,-23.8,H+.25,H2,matBrickRed,false);
+  addBox(-11.6,-24,-6.4,-22.4,H+.15,H+.3,M(0x475569),false); // Balkonvloer
+  addBox(-11.6,-22.5,-6.4,-22.4,H+.3,H+1.15,M(0x1e293b),false); // Balkonhek
+  addRoof(-9,-27,6.6,6.4,H2,2); addRoof(-14,-33.5,16.6,7.6,H2,2.4);
+  addSign(-9,3.4,-23.7,0,"HUIS VAN EVINAS","Boven: Poolse Bovenburen (Marek & Kasia)","#1e293b","#ffb81c",3.9,.9);
+  addSign(-9,6.9,-23.7,0,"POLSKA PIĘTRO 🇵🇱","Marek & Kasia (Bovenburen)","#991b1b","#ffffff",3.4,.7);
+  interactables.push({x:-9,y:1.2,z:-22.6,radius:2.8,label:"[E] Omhoog roepen tegen Poolse bovenburen",action:()=>shoutAtPolishNeighbors()});
+
   addBox(-21.6,-35.2,-18.6,-33.2,.08,.55,matWood,true); addBox(-21.2,-35.1,-20.3,-33.3,.55,.68,M(0xffb81c),false); addBox(-20.3,-35.1,-19.5,-33.3,.55,.68,M(0x046a38),false); addBox(-19.5,-35.1,-18.7,-33.3,.55,.68,M(0xbe3a34),false);
   interactables.push({x:-19.8,y:1,z:-34.2,radius:2.8,label:"[E] Slapen in bed (Volgende Dag + Opslaan)",action:()=>nextDay()});
   addBox(-15.7,-35,-14.8,-33.4,.08,.75,M(0x1e293b),true); addBox(-15.4,-34.9,-15.2,-33.5,.75,1.65,M(0x111827),false);
@@ -298,6 +310,8 @@ function createCarMesh(col=0xdc2626){
   addBox(-21.7,-32.1,-20.8,-30.5,.08,.9,M(0xf8fafc),true);
   interactables.push({x:-21,y:1.1,z:-31.3,radius:2.3,label:"[E] Gezicht wassen bij wasbak",action:()=>{state.drunkLevel=state.highLevel=0;playTone(580,.15);speakLine("Evinas","Lekker fris!");}});
 }
+
+// AFHAALCHINEES "DE GOUDEN DRAAK" (LING LING)
 {
   const H=4.2; addBox(-39,-37,-25,-24,0,.08,matWood,false); addBox(-39,-37,-25,-24,H,H+.25,M(0xfef3c7),false); addRoof(-32,-30.5,14.8,13.8,H+.25,2.5,M(0x991b1b,.75));
   addWin(-39.2,-24.2,-33.5,-23.8,-38,-34.5,H,.9,2.8,matBrickChina,'z'); addWin(-30.5,-24.2,-24.8,-23.8,-29.5,-26,H,.9,2.8,matBrickChina,'z'); addBox(-33.5,-24.2,-30.5,-23.8,2.9,H,matBrickChina,false);
@@ -309,13 +323,13 @@ function createCarMesh(col=0xdc2626){
   interactables.push({x:-32,y:1.2,z:-31.2,radius:3.4,label:"[E] Bestellen bij Ling Ling (Afhaalchinees)",action:()=>openChineseShopModal()});
 }
 
-// SIGARETTENFABRIEK, COFFEESHOP, DRANKWINKEL, DORPSHUIS, VAKGARAGE
+// SIGARETTENFABRIEK + TABAKSWINKEL
 const factoryMachines=[], mainBeltCigs=[]; let worker1=null, worker2=null;
 {
   const H=4.8; addBox(4,-38,22,-24,0,.08,M(0x475569),false); addBox(4,-38,22,-24,H,H+.25,matPlaster,false); addRoof(13,-31,18.6,14.6,H+.25,2.8);
   addWin(3.8,-24.2,11.4,-23.8,5,10.2,H,.7,3.3,matBrickDark,'z'); addWin(14.6,-24.2,22.2,-23.8,15.8,21,H,.7,3.3,matBrickDark,'z'); addBox(11.4,-24.2,14.6,-23.8,3,H,matBrickDark,false);
   addWall(3.8,-38.2,4.2,-23.8,H,matBrickDark); addWall(21.8,-38.2,22.2,-23.8,H,matBrickDark); addWall(3.8,-38.2,22.2,-37.8,H,matBrickDark);
-  addSign(13,3.9,-23.7,0,"SIGARETTENWINKEL & FABRIEK","Grevas Tobacco — Sloffen & Etalage!","#111827","#f59e0b",5.6,1.1);
+  addSign(13,3.9,-23.7,0,"FABRIEK & TABAKSWINKEL","Grevas Tobacco — Tabak, Peuken & Sloffen!","#111827","#f59e0b",5.6,1.1);
   addBox(4.8,-29.5,7.6,-27.2,0,1,matWood,true);
   interactables.push({x:6.2,y:1.2,z:-28.4,radius:2.8,label:"[E] Handmatig peuken rollen (1 Tabak -> 3 Peuken)",action:()=>{if(state.tabak<1){speakLine("Fabriek","Geen tabak!");return;}state.tabak--;state.peuken+=3;playTone(520,.09);updateHUD();saveGame();}});
   addBox(4.8,-36.5,7.6,-34,0,1.2,M(0xa16207),true); addSign(6.2,1.8,-33.9,0,"PUTIN TABAK","1x p/w gratis","#451a03","#fde047",2.2,.65);
@@ -326,12 +340,15 @@ const factoryMachines=[], mainBeltCigs=[]; let worker1=null, worker2=null;
   for(let i=0;i<14;i++){const cg=new THREE.Group(),w=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.28,8),M(0xf8fafc)),f=new THREE.Mesh(new THREE.CylinderGeometry(.031,.031,.09,8),M(0xd97706));w.rotation.x=f.rotation.x=Math.PI/2;f.position.z=.18;cg.add(w,f);cg.position.set(11.2+i*.65,1,-31.7);scene.add(cg);mainBeltCigs.push({mesh:cg,offset:i/14});}
   addBox(8.8,-32.7,10.9,-30.7,0,.9,M(0x1e3a8a),true); addBox(6.8,-30.4,7.8,-29.4,0,.65,matCardboard,true); addBox(6.9,-30.2,7.65,-29.6,.65,1.05,matPackTex,false);
   interactables.push({x:8.5,y:1.2,z:-31.5,radius:3,label:"[E] 5 Pakjes inpakken tot 1 Slof (€250 waard!)",action:()=>{if(state.pakjes<5){speakLine("Inpaktafel","5 pakjes nodig.");return;}state.pakjes-=5;state.sloffen++;playCash();updateHUD();saveGame();speakLine("Inpaktafel","1 dikke Slof ingepakt!");}});
-  const db=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.06,24),new THREE.MeshStandardMaterial({map:dartTex}));db.rotation.z=Math.PI/2;db.position.set(21.7,1.85,-25.4);scene.add(db);
-  addSign(18.5,2.75,-24.5,0,"ETALAGE DARTS","Druk [E] om te darten!","#450a0a","#fde047",2.3,.55);
-  interactables.push({x:19.2,y:1.4,z:-25.4,radius:3.4,label:"[E] Zelf Darten met Jermaine Wattimena",action:()=>openDartsMinigame()});
+  // TABAKSWINKEL BALIE
+  addBox(17.2,-27.4,21.4,-25.8,0,1.05,matWood,true);
+  addBox(18.0,-26.8,18.7,-26.2,1.05,1.45,matPackTex,false); addBox(19.2,-26.8,19.9,-26.2,1.05,1.35,M(0x1d4ed8),false);
+  addSign(19.3,2.5,-24.6,0,"TABAKSWINKEL BALIE","Druk [E] om Tabak, Shag & Peuken te kopen!","#78350f","#fde047",3.6,.75);
+  interactables.push({x:19.0,y:1.2,z:-25.2,radius:3.2,label:"[E] Tabakswinkel (Tabak, Peuken & Sloffen kopen)",action:()=>openTabakShopModal()});
 }
 const updateFactoryMachines=()=>factoryMachines.forEach((m,i)=>{m.grp.visible=i<state.machines;});
 
+// COFFEESHOP
 function createWeedPlant(x,z,sc=1){
   const pg=new THREE.Group(); pg.add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.36,10),M(0x9a3412)).translateY(.18),new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.85,6),M(0x15803d)).translateY(.78));
   const lm=M(0x22c55e,.7); [.58,.82,1.05].forEach((ly,tr)=>{for(let i=0;i<6-tr;i++){const a=(i/(6-tr))*Math.PI*2+tr*.5,lf=B(.09,.02,.38-tr*.06,lm,Math.cos(a)*.16,ly,Math.sin(a)*.16);lf.rotation.y=-a+Math.PI/2;lf.rotation.x=.35;pg.add(lf);}});
@@ -350,14 +367,40 @@ function createWeedPlant(x,z,sc=1){
   [[27.5,4.3,0xff55cc],[32.5,4.3,0xff9e00],[36.2,1.2,0xff55cc],[36.2,-3.8,0xff9e00]].forEach(([x,z,g])=>{const h=new THREE.Mesh(new THREE.ConeGeometry(.45,.32,12,1,true),M(0x334155)),b=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:g}));h.position.set(x,3.1,z);b.position.set(x,2.98,z);scene.add(h,b);});
   const gL=new THREE.PointLight(0xff66cc,1.4,12); gL.position.set(31.5,2.8,3.5); scene.add(gL);
 }
+
+// BRUINE KROEG 'T DORP (VOORMALIGE DRANKWINKEL + ANDRE HAZES PODIUM + JERMAINE DARTS)
+let hazesMic=null;
 {
-  const H=4.3; addBox(-38,-14,-24,6,0,.08,matWood,false); addBox(-38,-14,-24,6,H,H+.25,matPlaster,false); addRoof(-31,-4,14.6,20.6,H+.25,2.5);
+  const H=4.4;
+  addBox(-38,-14,-24,6,0,.08,matPubDark,false); addBox(-38,-14,-24,6,H,H+.25,matPubWall,false); addRoof(-31,-4,14.6,20.6,H+.25,2.5);
   addWin(-24.2,-14.2,-23.8,-5.5,-12.2,-7.2,H,.85,2.9,matBrickBrown,'x'); addWin(-24.2,-2.5,-23.8,6.2,-.5,4.5,H,.85,2.9,matBrickBrown,'x'); addBox(-24.2,-5.5,-23.8,-2.5,2.8,H,matBrickBrown,false);
   addWall(-38.2,-14.2,-23.8,-13.8,H,matBrickBrown); addWall(-38.2,5.8,-23.8,6.2,H,matBrickBrown); addWall(-38.2,-14.2,-37.8,6.2,H,matBrickBrown);
-  addSign(-23.6,3.4,-4,Math.PI/2,"DRANKWINKEL","Slijterij Ermelo - Bier & Wodka","#450a0a","#fca5a5",4.6,1.1);
-  addBox(-37.2,-12,-35.8,4,0,1.5,matWood,true); for(let z=-11;z<=3;z+=1.3){const b=createBeerBottle();b.scale.set(1.5,1.5,1.5);b.position.set(-36.2,1.5,z);scene.add(b);}
-  addBox(-32.5,-6,-30.8,-1.5,0,1.1,matWood,true); interactables.push({x:-31.2,y:1.2,z:-3.8,radius:3,label:"[E] Bierflesjes & Drank kopen (Drankwinkel)",action:()=>openLiquorShopModal()});
+  addSign(-23.6,3.4,-4,Math.PI/2,"BRUINE KROEG 'T DORP","André Hazes Live • Jermaine Darts • Koude Pils!","#451a03","#fde047",5.2,1.15);
+  const pubLight=new THREE.PointLight(0xffaa44,1.65,16); pubLight.position.set(-31,3.4,-4); scene.add(pubLight);
+
+  // Houten Kroegbar + biertap + flessen
+  addBox(-37.2,-13,-36,-5,0,1.5,matPubDark,true);
+  for(let z=-12;z<=-5.5;z+=1.3){const b=createBeerBottle();b.scale.set(1.5,1.5,1.5);b.position.set(-36.4,1.5,z);scene.add(b);}
+  addBox(-34.2,-12.6,-33,-5.2,0,1.08,matWood,true);
+  const tap=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.45,8),new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.8})); tap.position.set(-33.5,1.3,-9); scene.add(tap);
+  [-11.5,-9,-6.5].forEach(sz=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.65,10),matPubDark);st.position.set(-32.2,.32,sz);scene.add(st);});
+  interactables.push({x:-32.4,y:1.2,z:-9.0,radius:3.2,label:"[E] Biertje of Borrel bestellen aan de bar",action:()=>openLiquorShopModal()});
+
+  // Podium voor André Hazes
+  addBox(-37.4,-3.4,-33.6,1.2,0,.45,matPubDark,true);
+  addSign(-37.7,2.4,-1.1,Math.PI/2,"LIVE PODIUM","André Hazes in Bruine Kroeg 't Dorp!","#7f1d1d","#fde047",3.6,.85);
+  const micStand=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,1.35,8),M(0x111827)); micStand.position.set(-34.3,1.12,-1.1); scene.add(micStand);
+  hazesMic=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),M(0x94a3b8)); hazesMic.position.set(-34.3,1.82,-1.1); scene.add(hazesMic);
+  interactables.push({x:-32.8,y:1.2,z:-1.1,radius:3.2,label:"[E] Meezingen met André Hazes!",action:()=>singWithHazes()});
+
+  // Dartboard + Jermaine Darts hoek in de Kroeg
+  const dartBoard=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.06,24),new THREE.MeshStandardMaterial({map:dartTex}));
+  dartBoard.rotation.x=Math.PI/2; dartBoard.position.set(-31.5,1.85,5.72); scene.add(dartBoard);
+  addSign(-31.5,2.75,5.68,Math.PI,"KROEG DARTS","Druk [E] om te darten met Jermaine!","#450a0a","#fde047",2.8,.6);
+  interactables.push({x:-31.5,y:1.4,z:3.5,radius:3.4,label:"[E] Zelf Darten met Jermaine Wattimena",action:()=>openDartsMinigame()});
 }
+
+// DORPSHUIS & VAKGARAGE VERHEUL
 {
   const H=4; addBox(-22,24,-6,36,0,.08,matWood,false); addBox(-22,24,-6,36,H,H+.25,matPlaster,false); addRoof(-14,30,16.6,12.6,H+.25,2.4);
   addWin(-22.2,23.8,-15.4,24.2,-20.5,-17,H,1,2.6,matBrickRed,'z'); addWin(-12.6,23.8,-5.8,24.2,-11,-7.5,H,1,2.6,matBrickRed,'z'); addBox(-15.4,23.8,-12.6,24.2,2.8,H,matBrickRed,false);
@@ -377,18 +420,35 @@ let playerCarMesh=null;
 }
 addBox(-24,-18,-22,-14,0,2.4,matBrickDark,true); addBox(22,-24,24,-14,0,2.4,matBrickDark,true); addBox(-24,6,-22,24,0,2.4,matBrickDark,true); addBox(22,6,24,24,0,2.4,matBrickDark,true);
 
-// STRAND HORST ERMELO + PIER + WATER
-let foamLineMesh=null; const waveRibbons=[];
+// STRAND HORST + BEACHBAR COSTA RICA (MET COSTA RICAANSE VLAG)
+let foamLineMesh=null, crFlagGroup=null; const waveRibbons=[];
 {
   const sM=new THREE.Mesh(new THREE.PlaneGeometry(90,16),new THREE.MeshStandardMaterial({map:sandTex,roughness:.96}));sM.rotation.x=-Math.PI/2;sM.position.set(0,.025,48);sM.receiveShadow=true;scene.add(sM);
-  addSign(0,2.5,39.5,Math.PI,"STRAND HORST ERMELO","Zandstrand, Steiger & Surfer Samuel!","#0369a1","#fde047",5.2,1.1);
+  addSign(0,2.5,39.5,Math.PI,"STRAND HORST ERMELO","Beachbar Costa Rica, Steiger & Surfer Samuel!","#0369a1","#fde047",5.4,1.1);
   const wM=new THREE.Mesh(new THREE.PlaneGeometry(90,24),new THREE.MeshStandardMaterial({color:0x0284c7,transparent:true,opacity:.82,roughness:.14}));wM.rotation.x=-Math.PI/2;wM.position.set(0,.045,66.5);scene.add(wM);
   foamLineMesh=new THREE.Mesh(new THREE.PlaneGeometry(90,.85),new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:.72}));foamLineMesh.rotation.x=-Math.PI/2;foamLineMesh.position.set(0,.06,54.8);scene.add(foamLineMesh);
   for(let w=0;w<3;w++){const wm=new THREE.Mesh(new THREE.PlaneGeometry(86,.4),new THREE.MeshBasicMaterial({color:0xbae6fd,transparent:true,opacity:.35}));wm.rotation.x=-Math.PI/2;const bz=59+w*4.5;wm.position.set(0,.065,bz);scene.add(wm);waveRibbons.push({mesh:wm,baseZ:bz,phase:w*1.4});}
   addBox(-2,51,2,64.2,0,.16,matWood,false); for(let pz=52;pz<=64;pz+=3){addBox(-1.95,pz-.15,-1.75,pz+.15,0,.5,matWood,false);addBox(1.75,pz-.15,1.95,pz+.15,0,.5,matWood,false);}
   colliders.push({minX:-45,maxX:-2,minZ:56.5,maxZ:79},{minX:2,maxX:45,minZ:56.5,maxZ:79},{minX:-2.2,maxX:2.2,minZ:64.1,maxZ:79});
-  [[-12,46,0xef4444,0x38bdf8],[-5.5,48.5,0xfacc15,0xf43f5e],[7.5,47,0x0ea5e9,0xfde047],[15,45.5,0x22c55e,0xa855f7]].forEach(([px,pz,uC,tC])=>{const tw=B(1.3,.03,2.3,M(tC),px,.04,pz),pl=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.4,8),M(0xf8fafc)),cn=new THREE.Mesh(new THREE.ConeGeometry(1.55,.65,10),new THREE.MeshStandardMaterial({color:uC,side:THREE.DoubleSide}));tw.rotation.y=.12;pl.position.set(px+.75,1.2,pz-.5);cn.position.set(px+.75,2.35,pz-.5);scene.add(tw,pl,cn);colliders.push({minX:px+.6,maxX:px+.9,minZ:pz-.65,maxZ:pz-.35});});
-  [[-20,43],[20,43],[-28,49],[28,49]].forEach(([px,pz])=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,4.2,8),M(0x855e42));tr.position.set(px,2.1,pz);tr.rotation.z=.08;scene.add(tr);const lm=new THREE.MeshStandardMaterial({color:0x16a34a,side:THREE.DoubleSide});for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2,f=B(.45,.04,2.1,lm,px-.16+Math.cos(a)*.9,4.1,pz+Math.sin(a)*.9);f.rotation.y=-a+Math.PI/2;f.rotation.x=.35;scene.add(f);}colliders.push({minX:px-.4,maxX:px+.4,minZ:pz-.4,maxZ:pz+.4});});
+  [[-12,46,0xef4444,0x38bdf8],[-5.5,48.5,0xfacc15,0xf43f5e],[7.5,47,0x0ea5e9,0xfde047],[-18,45.5,0x22c55e,0xa855f7]].forEach(([px,pz,uC,tC])=>{const tw=B(1.3,.03,2.3,M(tC),px,.04,pz),pl=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.4,8),M(0xf8fafc)),cn=new THREE.Mesh(new THREE.ConeGeometry(1.55,.65,10),new THREE.MeshStandardMaterial({color:uC,side:THREE.DoubleSide}));tw.rotation.y=.12;pl.position.set(px+.75,1.2,pz-.5);cn.position.set(px+.75,2.35,pz-.5);scene.add(tw,pl,cn);colliders.push({minX:px+.6,maxX:px+.9,minZ:pz-.65,maxZ:pz-.35});});
+  [[-20,43],[22,43],[-28,49],[28,49]].forEach(([px,pz])=>{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,4.2,8),M(0x855e42));tr.position.set(px,2.1,pz);tr.rotation.z=.08;scene.add(tr);const lm=new THREE.MeshStandardMaterial({color:0x16a34a,side:THREE.DoubleSide});for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2,f=B(.45,.04,2.1,lm,px-.16+Math.cos(a)*.9,4.1,pz+Math.sin(a)*.9);f.rotation.y=-a+Math.PI/2;f.rotation.x=.35;scene.add(f);}colliders.push({minX:px-.4,maxX:px+.4,minZ:pz-.4,maxZ:pz+.4});});
+
+  // BEACHBAR COSTA RICA (x: 12..18, z: 42..46)
+  addBox(12,42,18,46,0,.1,matWood,false); // Houten vlonder
+  addBox(12.2,43,17.8,44.2,.1,1.12,matWood,true); // Bar balie
+  [[12.2,42.2],[17.8,42.2],[12.2,45.8],[17.8,45.8]].forEach(([px,pz])=>addBox(px-.12,pz-.12,px+.12,pz+.12,.1,3.0,matWood,false));
+  addRoof(15,44,6.8,4.6,3.0,1.25,M(0xd9a05b,.95)); // Rieten dak
+  addSign(15,2.75,41.65,Math.PI,"BEACHBAR COSTA RICA","Cocktails, Pils & Pura Vida! 🇨🇷","#002b7f","#fde047",4.6,.95);
+  [13.4,15.0,16.6].forEach(sx=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.65,10),matWood);st.position.set(sx,.4,45.0);scene.add(st);});
+  [13.8,15.2,16.2].forEach((cx,i)=>{const gl=new THREE.Mesh(new THREE.CylinderGeometry(.08,.05,.22,8),M([0xef4444,0xfacc15,0x22c55e][i]));gl.position.set(cx,1.23,43.6);scene.add(gl);});
+  // Costa Ricaanse vlag (Blauw, Wit, Rood dubbel, Wit, Blauw)
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,4.8,8),M(0xe2e8f0)); pole.position.set(18.6,2.4,43.8); scene.add(pole);
+  crFlagGroup=new THREE.Group(); crFlagGroup.position.set(18.6,4.25,43.8);
+  [[0x002b7f,.16,.44],[0xffffff,.16,.28],[0xce1126,.32,.04],[0xffffff,.16,-.20],[0x002b7f,.16,-.36]].forEach(([col,h,oy])=>{
+    const st=B(1.6,h,.04,new THREE.MeshStandardMaterial({color:col,roughness:.5}),.82,oy,0); crFlagGroup.add(st);
+  });
+  scene.add(crFlagGroup);
+  interactables.push({x:15.0,y:1.2,z:45.4,radius:3.2,label:"[E] Cocktail of biertje halen bij Beachbar Costa Rica",action:()=>openBeachbarModal()});
 }
 
 // MMA RING & SCOOTER
@@ -408,8 +468,8 @@ const scooterGroup=new THREE.Group();
   scooterGroup.add(wf,wr,hb); scooterGroup.position.set(-16.5,0,12.5); scooterGroup.rotation.y=-Math.PI*.65; scene.add(scooterGroup);
 }
 
-// CREATE PERSON (ALLE HAARSTIJLEN, BAARDEN, PHYSIQUES & KLEDING)
-function createPerson({ name, shirtColor=0x0284c7, pantsColor=0x1e293b, hairStyle='middenscheiding', hairColor=0x4a3728, beardStyle='geen', beardColor=null, glasses=false, skinColor=0xf1c27d, physique='normaal', outfitStyle='tshirt', scale=1, boxingGloves=false, apron=false, noSceneAdd=false }) {
+// CREATE PERSON
+function createPerson({ name, shirtColor=0x0284c7, pantsColor=0x1e293b, hairStyle='middenscheiding', hairColor=0x4a3728, beardStyle='geen', beardColor=null, glasses=false, skinColor=0xf1c27d, physique='normaal', outfitStyle='tshirt', scale=1, boxingGloves=false, apron=false, hat=false, noSceneAdd=false }) {
   const g=new THREE.Group(), isDik=physique==='dik', isSix=physique==='sixpack', isMus=physique==='muscles', bCol=beardColor!==null?beardColor:hairColor;
   const skM=M(skinColor,.75), shM=isSix?skM:M(shirtColor,.85), pM=M(pantsColor,.9), hM=M(hairColor,.8), bdM=M(bCol,.82);
   const tw=isDik?.82:(isMus?.74:.54), td=isDik?.46:(isMus?.36:.28), aW=isMus?.22:(isDik?.20:.17);
@@ -418,7 +478,7 @@ function createPerson({ name, shirtColor=0x0284c7, pantsColor=0x1e293b, hairStyl
   if(isSix){ legL=new THREE.Group(); legL.add(B(.22,.38,.24,pM,0,.59,0),B(.18,.42,.2,skM,0,.21,0)); legL.position.set(-.15,0,0); legR=legL.clone(); legR.position.x=.15; }
   else { const lw=isDik?.24:(isMus?.22:.2); legL=B(lw,.78,lw+.02,pM,-.15,.39,0); legL.castShadow=true; legR=legL.clone(); legR.position.x=.15; }
   const torso=B(tw,.74,td,shM,0,1.14,0); torso.castShadow=true;
-  const armL=B(aW,.65,aW,isSix?skM:(outfitStyle==='tshirt'?shM:shM),-(tw/2+aW/2+.02),1.12,0);
+  const armL=B(aW,.65,aW,isSix?skM:shM,-(tw/2+aW/2+.02),1.12,0);
   if(!isSix&&outfitStyle==='tshirt') armL.add(B(aW*.92,.34,aW*.92,skM,0,-.16,0));
   const armR=armL.clone(); armR.position.x=(tw/2+aW/2+.02);
   const head=B(.36,.38,.36,skM,0,1.72,0); head.castShadow=true;
@@ -427,28 +487,23 @@ function createPerson({ name, shirtColor=0x0284c7, pantsColor=0x1e293b, hairStyl
 
   if(!isSix&&outfitStyle==='hoodie'){ const h=B(.34,.22,.18,shM,0,1.52,-td/2-.06); h.rotation.x=.3; g.add(h,B(tw*.62,.18,.03,M(shadeHex(shirtColor,-20)),0,.92,td/2+.015),B(.02,.22,.02,M(0xf8fafc),-.06,1.34,td/2+.02),B(.02,.22,.02,M(0xf8fafc),.06,1.34,td/2+.02)); }
   else if(!isSix&&outfitStyle==='polo'){ const cM=M(shadeHex(shirtColor,35)); g.add(B(.28,.07,.22,cM,0,1.51,.02),B(.04,.2,.02,cM,0,1.38,td/2+.01)); }
-
-  if(isSix){
-    const mS=M(shadeHex(skinColor,-32),.7); g.add(B(.2,.16,.04,mS,-.12,1.36,td/2+.01),B(.2,.16,.04,mS,.12,1.36,td/2+.01),B(tw+.02,.09,td+.02,pM,0,.78,0));
-    for(let r=0;r<3;r++)for(let c=0;c<2;c++) g.add(B(.11,.095,.035,mS,c===0?-.075:.075,1.17-r*.125,td/2+.012));
-  } else if(isMus){
-    const dL=new THREE.Mesh(new THREE.SphereGeometry(.15,10,10),shM); dL.position.set(-(tw/2+.04),1.43,0); const dR=dL.clone(); dR.position.x=tw/2+.04;
-    g.add(dL,dR,B(tw*.86,.24,.08,shM,0,1.32,td/2+.02));
-  } else if(isDik){ const bl=new THREE.Mesh(new THREE.SphereGeometry(.38,12,12),shM); bl.scale.set(1.1,.9,.85); bl.position.set(0,1.05,.14); g.add(bl); }
-
+  if(isSix){ const mS=M(shadeHex(skinColor,-32),.7); g.add(B(.2,.16,.04,mS,-.12,1.36,td/2+.01),B(.2,.16,.04,mS,.12,1.36,td/2+.01),B(tw+.02,.09,td+.02,pM,0,.78,0)); for(let r=0;r<3;r++)for(let c=0;c<2;c++)g.add(B(.11,.095,.035,mS,c===0?-.075:.075,1.17-r*.125,td/2+.012)); }
+  else if(isMus){ const dL=new THREE.Mesh(new THREE.SphereGeometry(.15,10,10),shM);dL.position.set(-(tw/2+.04),1.43,0);const dR=dL.clone();dR.position.x=tw/2+.04;g.add(dL,dR,B(tw*.86,.24,.08,shM,0,1.32,td/2+.02)); }
+  else if(isDik){ const bl=new THREE.Mesh(new THREE.SphereGeometry(.38,12,12),shM);bl.scale.set(1.1,.9,.85);bl.position.set(0,1.05,.14);g.add(bl); }
   if(apron) g.add(B(tw*.88,.78,.04,M(0xf8fafc),0,.96,td/2+.015));
   if(boxingGloves){ const gm=M(0xdc2626),gl=new THREE.Mesh(new THREE.SphereGeometry(.15,8,8),gm);gl.position.set(0,-.35,.12);armL.add(gl);armR.add(gl.clone()); }
   if(glasses) g.add(B(.12,.09,.03,M(0x111827),-.085,1.74,.195),B(.12,.09,.03,M(0x111827),.085,1.74,.195));
+  if(hat){ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.04,14),M(0x111827)),top=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.16,14),M(0x111827));brim.position.y=1.91;top.position.y=2.0;g.add(brim,top); }
 
-  if(hairStyle==='middenscheiding'){ const tL=B(.18,.11,.39,hM,-.1,1.92,0),tR=B(.18,.11,.39,hM,.1,1.92,0); tL.rotation.z=.14; tR.rotation.z=-.14; g.add(tL,tR,B(.39,.25,.08,hM,0,1.78,-.18)); }
+  if(hairStyle==='middenscheiding'){ const tL=B(.18,.11,.39,hM,-.1,1.92,0),tR=B(.18,.11,.39,hM,.1,1.92,0);tL.rotation.z=.14;tR.rotation.z=-.14;g.add(tL,tR,B(.39,.25,.08,hM,0,1.78,-.18)); }
   else if(hairStyle==='inhammen'){ g.add(B(.16,.08,.38,hM,0,1.92,.02),B(.38,.09,.22,hM,0,1.92,-.08),B(.06,.14,.22,hM,-.17,1.83,-.08),B(.06,.14,.22,hM,.17,1.83,-.08)); }
-  else if(hairStyle==='afro'){ const m=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12),hM),b=new THREE.Mesh(new THREE.SphereGeometry(.24,10,10),hM); m.position.set(0,1.96,-.02); b.position.set(0,1.84,-.14); g.add(m,b); }
+  else if(hairStyle==='afro'){ const m=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12),hM),b=new THREE.Mesh(new THREE.SphereGeometry(.24,10,10),hM);m.position.set(0,1.96,-.02);b.position.set(0,1.84,-.14);g.add(m,b); }
   else if(hairStyle==='krullen'){ [[0,1.94,0],[-.12,1.92,.08],[.12,1.92,.08],[-.14,1.9,-.08],[.14,1.9,-.08],[0,1.92,-.13],[0,1.95,.1],[-.18,1.82,0],[.18,1.82,0]].forEach(([x,y,z])=>{const c=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),hM);c.position.set(x,y,z);g.add(c);}); }
   else if(hairStyle==='fluffy'){ [[0,1.96,.05,.16],[-.13,1.94,.08,.14],[.13,1.94,.08,.14],[-.08,1.92,.17,.12],[.08,1.92,.17,.12],[0,1.94,.18,.13],[-.17,1.88,0,.12],[.17,1.88,0,.12],[0,1.96,-.11,.15],[0,2.04,.02,.14]].forEach(([x,y,z,r])=>{const c=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),hM);c.position.set(x,y,z);g.add(c);}); }
-  else if(hairStyle==='french_crop'){ const fM=M(shadeHex(hairColor,-35)); g.add(B(.36,.09,.38,hM,0,1.92,.01),B(.34,.08,.06,hM,0,1.86,.19),B(.03,.13,.30,fM,-.18,1.81,-.03),B(.03,.13,.30,fM,.18,1.81,-.03)); }
-  else if(hairStyle==='naar_voren'){ const fr=B(.36,.1,.08,hM,0,1.84,.2); fr.rotation.x=.25; g.add(B(.39,.11,.44,hM,0,1.91,.04),fr); }
+  else if(hairStyle==='french_crop'){ const fM=M(shadeHex(hairColor,-35));g.add(B(.36,.09,.38,hM,0,1.92,.01),B(.34,.08,.06,hM,0,1.86,.19),B(.03,.13,.3,fM,-.18,1.81,-.03),B(.03,.13,.3,fM,.18,1.81,-.03)); }
+  else if(hairStyle==='naar_voren'){ const fr=B(.36,.1,.08,hM,0,1.84,.2);fr.rotation.x=.25;g.add(B(.39,.11,.44,hM,0,1.91,.04),fr); }
   else if(hairStyle==='opscheertje_dun'){ g.add(B(.24,.045,.30,hM,0,1.92,.02)); }
-  else if(hairStyle==='oma_knot'){ const bn=new THREE.Mesh(new THREE.SphereGeometry(.13,10,10),hM); bn.position.set(0,1.92,-.22); g.add(B(.38,.12,.38,hM,0,1.91,0),bn); }
+  else if(hairStyle==='oma_knot'){ const bn=new THREE.Mesh(new THREE.SphereGeometry(.13,10,10),hM);bn.position.set(0,1.92,-.22);g.add(B(.38,.12,.38,hM,0,1.91,0),bn); }
   else if(hairStyle==='putin'){ g.add(B(.38,.12,.34,hM,0,1.84,-.05)); }
   else if(hairStyle!=='kaal'){ g.add(B(.38,.12,.38,hM,0,1.91,0),B(.38,.22,.08,hM,0,1.78,-.17)); }
 
@@ -480,7 +535,7 @@ function updatePersonHeldVisual(rp,held){
   rp.mesh.userData.armR.rotation.x=(held==='none')?0:-0.88;
 }
 
-// NPCS & SAMUEL
+// NPCS: LING LING, SAMUEL, ANDRE HAZES, JERMAINE (IN KROEG), POOLSE BOVENBUREN
 const lingLingMesh=createPerson({name:'Ling Ling (Chinees)',shirtColor:0xdc2626,pantsColor:0x111827,hairStyle:'oma_knot',hairColor:0x111111,skinColor:0xf4cf9b,apron:true,scale:.96});
 lingLingMesh.position.set(-32,0,-34.4); lingLingMesh.lookAt(-32,0,-24);
 
@@ -490,14 +545,43 @@ const samuelSurfGroup=new THREE.Group(), samuelMesh=createPerson({name:'Samuel (
   samuelMesh.position.set(0,.1,0); samuelMesh.rotation.y=Math.PI/2; samuelMesh.userData.armL.rotation.z=-.85; samuelMesh.userData.armR.rotation.z=.85;
   samuelSurfGroup.add(B(.68,.08,2.35,bM,0,.06,0),bNose,B(.16,.085,2.3,M(0x06b6d4,.25),0,.062,0),samuelMesh); samuelSurfGroup.position.set(0,.08,67.5); scene.add(samuelSurfGroup);
 }
-const samuelQuotes=["Yo Evinas! De golven bij Strand Horst zijn vandaag echt ziek lekker!","Bruine krullen in de wind, zon op m'n sixpack — puur genieten maat!","Ga je straks nog Fu Yhang Hai of Nasi halen bij Ling Ling? Ik heb trek!"];
+const samuelQuotes=["Yo Evinas! De golven bij Strand Horst zijn vandaag echt ziek lekker!","Bruine krullen in de wind, zon op m'n sixpack — puur genieten maat!","Haal zo even een cocktail bij Beachbar Costa Rica of Nasi bij Ling Ling!"];
 function talkToSamuel(){ completeMission('strand','Gezellig op Strand Horst geweest met Samuel!'); if(state.joints>0||state.peuken>0){playPuff();spawnSmokeCloud(camera.position.clone().add(new THREE.Vector3(0,-.08,0)));spawnSmokeCloud(samuelSurfGroup.position.clone().add(new THREE.Vector3(0,1.8,0)));mpBroadcastSmoke(player.pos.x,player.pos.y,player.pos.z);} speakLine("Samuel (Surfer)",samuelQuotes[Math.floor(Math.random()*samuelQuotes.length)]); }
 interactables.push({x:0,y:1.2,z:62.5,radius:5,label:"[E] Chillen & praten met Samuel (Surfer)",action:talkToSamuel});
 
+// André Hazes op het podium in Bruine Kroeg 't Dorp
+const hazesMesh=createPerson({name:'André Hazes (Live)',shirtColor:0x111827,pantsColor:0x111827,hairStyle:'short',hairColor:0x2a1e17,beardStyle:'snor',glasses:true,hat:true,physique:'dik'});
+hazesMesh.position.set(-35.4,0.45,-1.1); hazesMesh.lookAt(-24,0.45,-1.1);
+const hazesSongs=["🎤 Zij gelooft in mij!! Ze ziet iets in mij!!","🎤 Bloed, zweet en tranen, proost vrienden in de kroeg!!","🎤 Een beetje verliefd op jou hier in Ermelo!!","🎤 Geef mij maar Amsterdam... of nee, geef mij maar Ermelo!!"];
+let hazesTimer=0;
+function singWithHazes(){ playTone(392,.14,'triangle'); playTone(493,.18,'triangle',.08,.14); playTone(587,.25,'triangle',.09,.3); speakLine("André Hazes (Live)",hazesSongs[Math.floor(Math.random()*hazesSongs.length)],true,0.72); }
+
+// Poolse bovenburen op de 2e verdieping bij Evinas
+const marekMesh=createPerson({name:'Marek (Poolse Buur)',shirtColor:0xdc2626,hairStyle:'french_crop',hairColor:0x3b2f2f,beardStyle:'snor'});
+marekMesh.position.set(-9.9,4.5,-23.1); marekMesh.lookAt(-9.9,0,-15);
+const kasiaMesh=createPerson({name:'Kasia (Poolse Buurvrouw)',shirtColor:0xf8fafc,hairStyle:'oma_knot',hairColor:0xd97706});
+kasiaMesh.position.set(-8.1,4.5,-23.1); kasiaMesh.lookAt(-8.1,0,-15);
+const polishLines=[
+  ["Marek (Bovenbuur)","Kurwa mac, Kasia! Gdzie jest moja zimna wódka?!"],
+  ["Kasia (Bovenbuurvrouw)","Marek, nie krzycz! Sąsiad Evinas na dole wszystko słyszy!"],
+  ["Marek (Bovenbuur)","Cześć Evinas! Dawaj na górę na kiełbasę i piwo!"],
+  ["Kasia (Bovenbuurvrouw)","Jasna cholera, muzyka znowu za głośno! Trzeba posprzątać!"],
+  ["Marek (Bovenbuur)","Dobry wieczór! Żurek i pierogi już gotowe na stole!"]
+];
+let polishTimer=0;
+function shoutAtPolishNeighbors(){
+  const [sp,line]=polishLines[Math.floor(Math.random()*polishLines.length)];
+  playTone(130,.12,'sine',.09); playTone(110,.15,'sine',.08,.18);
+  speakLine(sp,line,true,sp.includes('Kasia')?1.35:0.78,'pl-PL');
+}
+
+// Jermaine Wattimena verplaatst naar Bruine Kroeg 't Dorp
+const jermaineMesh=createPerson({name:'Jermaine Wattimena',shirtColor:0x991b1b,hairStyle:'opscheertje_dun',hairColor:0x111111,beardStyle:'baard',physique:'dik'});
+jermaineMesh.position.set(-31.5,0,2.3); jermaineMesh.lookAt(-31.5,0,5.72);
+const jermaineDart=new THREE.Mesh(new THREE.CylinderGeometry(.015,.005,.24,8),M(0xfacc15)); jermaineDart.rotation.x=Math.PI/2; scene.add(jermaineDart); let jermaineShoutTimer=0;
+
 worker1=createPerson({name:'Inpakker 1',shirtColor:0x0f766e,hairStyle:'cap',hairColor:0x3b2f2f}); worker1.position.set(8.2,0,-30.3); worker1.lookAt(9.8,0,-31.5);
 worker2=createPerson({name:'Inpakker 2',shirtColor:0x0f766e,hairStyle:'short',hairColor:0x4b5563}); worker2.position.set(8.2,0,-32.9); worker2.lookAt(9.8,0,-31.5);
-const jermaineMesh=createPerson({name:'Jermaine Wattimena',shirtColor:0x991b1b,hairStyle:'opscheertje_dun',hairColor:0x111111,beardStyle:'baard',physique:'dik'}); jermaineMesh.position.set(18,0,-25.4); jermaineMesh.lookAt(21.7,0,-25.4);
-const jermaineDart=new THREE.Mesh(new THREE.CylinderGeometry(.015,.005,.24,8),M(0xfacc15)); jermaineDart.rotation.z=Math.PI/2; scene.add(jermaineDart); let jermaineShoutTimer=0;
 
 const mitchelObj={mesh:createPerson({name:'Mitchel (Hakken & Shag)',shirtColor:0x111827,hairStyle:'middenscheiding',hairColor:0x4a3728}),worldPos:new THREE.Vector3(-6.2,0,-9.8),introStart:new THREE.Vector3(-15,0,-14),introTarget:new THREE.Vector3(-2.5,0,-4.5)};
 const jaranObj={mesh:createPerson({name:'Jaran (Smoker)',shirtColor:0x1f2937,hairStyle:'fluffy',hairColor:0xfde047}),worldPos:new THREE.Vector3(17.5,0,-7.2),introStart:new THREE.Vector3(17,0,-13),introTarget:new THREE.Vector3(6,0,-2.5),lines:["Bro ik heb al 6 peuken op vandaag!","Kijk hoe fluffy m'n blonde haar zit.","Lekker smoken hier in Ermelo maat!"]}; let jaranSmokeTimer=0;
@@ -511,8 +595,8 @@ connorMesh.position.set(12.8,.62,13); omaMesh.position.set(15.2,.62,13);
 const friends=[
   {mesh:createPerson({name:'Sem (Vakgarage)',shirtColor:0x0284c7,hairStyle:'middenscheiding',hairColor:0xd95b16}),worldPos:new THREE.Vector3(17.2,0,28.5),introStart:new THREE.Vector3(16,0,21),introTarget:new THREE.Vector3(3.8,0,4.5),lines:["Yo Evinas! Werk hier met m'n pa Willem bij Vakgarage Verheul.","Koop een dikke bak bij m'n pa!"]},
   {mesh:createPerson({name:'Jesse',shirtColor:0x16a34a,hairStyle:'krullen',hairColor:0xe0621b}),worldPos:new THREE.Vector3(22.5,0,2.5),introStart:new THREE.Vector3(21,0,0),introTarget:new THREE.Vector3(5.2,0,2.5),lines:["Evinas! Check die plantjes in de coffeeshop!","Ermelo gaat hard vandaag!"]},
-  {mesh:createPerson({name:'Zain',shirtColor:0x7c3aed,hairStyle:'krullen',hairColor:0x141414,beardStyle:'goatie',skinColor:0xd2996c}),worldPos:new THREE.Vector3(4.5,0,-5.5),introStart:new THREE.Vector3(18,0,-14),introTarget:new THREE.Vector3(-4.2,0,3.8),lines:["Fakka Evinas! Geef een trekje man!","Heb je Samuel al zien surfen bij Strand Horst?"]},
-  {mesh:createPerson({name:'Tijn (Spakenburg)',shirtColor:0x9ca3af,hairStyle:'naar_voren',hairColor:0x5c4033}),worldPos:new THREE.Vector3(-5.2,0,5.2),introStart:new THREE.Vector3(-19,0,14),introTarget:new THREE.Vector3(-5.5,0,-2.5),lines:["Moi Evinas! Lekker peukie roken!","Straks nog nasi halen bij Ling Ling!"]},
+  {mesh:createPerson({name:'Zain',shirtColor:0x7c3aed,hairStyle:'krullen',hairColor:0x141414,beardStyle:'goatie',skinColor:0xd2996c}),worldPos:new THREE.Vector3(4.5,0,-5.5),introStart:new THREE.Vector3(18,0,-14),introTarget:new THREE.Vector3(-4.2,0,3.8),lines:["Fakka Evinas! Geef een trekje man!","André Hazes gaat helemaal los in de Bruine Kroeg!"]},
+  {mesh:createPerson({name:'Tijn (Spakenburg)',shirtColor:0x9ca3af,hairStyle:'naar_voren',hairColor:0x5c4033}),worldPos:new THREE.Vector3(-5.2,0,5.2),introStart:new THREE.Vector3(-19,0,14),introTarget:new THREE.Vector3(-5.5,0,-2.5),lines:["Moi Evinas! Lekker peukie roken!","Straks cocktailtje pakken bij Beachbar Costa Rica!"]},
   jaranObj
 ];
 const willemObj={mesh:createPerson({name:'Willem Verheul',shirtColor:0x1e3a8a,hairStyle:'short',hairColor:0xb0b8c4,glasses:true}),worldPos:new THREE.Vector3(7.6,0,27.6),introStart:new THREE.Vector3(10,0,21),introTarget:new THREE.Vector3(1.5,0,5.5)};
@@ -524,7 +608,7 @@ setupIntroParade();
 function placeCharactersInWorld(){
   friends.forEach(f=>{f.mesh.position.copy(f.worldPos);f.mesh.lookAt(f.worldPos.x===17.2?14:0,0,f.worldPos.z===28.5?25:0);interactables.push({x:f.worldPos.x,y:1.2,z:f.worldPos.z,radius:2.7,label:`[E] Samen smoken met ${f.mesh.userData.name}`,action:()=>smokeWithFriend(f)});});
   willemObj.mesh.position.copy(willemObj.worldPos); willemObj.mesh.lookAt(14,0,26); interactables.push({x:willemObj.worldPos.x,y:1.2,z:willemObj.worldPos.z,radius:3,label:"[E] Praten met Willem (Vakgarage Verheul)",action:()=>openVakgarageModal()});
-  mitchelObj.mesh.position.copy(mitchelObj.worldPos); mitchelObj.mesh.lookAt(0,0,0); interactables.push({x:mitchelObj.worldPos.x,y:1.2,z:mitchelObj.worldPos.z,radius:2.7,label:"[E] Sjekkie rollen & hakken met Mitchel",action:()=>{state.peuken++;playPuff();spawnSmokeCloud(mitchelObj.worldPos.clone().add(new THREE.Vector3(0,1.7,0)));updateHUD();saveGame();speakLine("Mitchel","FF snel een sjekkie rollen jonguh! (+1 Peuk)");}});
+  mitchelObj.mesh.position.copy(mitchelObj.worldPos); mitchelObj.mesh.lookAt(0,0,0); interactables.push({x:mitchelObj.worldPos.x,y:1.2,z:mitchelObj.worldPos.z,radius:2.7,label:"[E] Sjekkie rollen & hakken met Mitchel",action:()=>{state.peuken++;playPuff();spawnSmokeCloud(mitchelObj.worldPos.clone().add(new THREE.Vector3(0,1.7,0)));updateHUD();saveGame();speakLine("Mitchel","FF snel een sjekkie rollen tussendoor jonguh! (+1 Peuk)");}});
   putinMesh.visible=false;
 }
 function smokeWithFriend(f){
@@ -651,7 +735,7 @@ function openJoinCodeModal(room){
 $('mpHostBtn').onclick=()=>hostCreateRoom($('mpNameInput').value,$('mpRoomNameInput').value,$('mpCreateCodeInput').value,$('mpIntroFeedback'),()=>{beginPlay(!!loadGameCheck());speakLine(`Kamer: ${mp.roomName}`,`Kamer online! Code "${mp.roomCode}" gekopieerd!`);});
 window.addEventListener('beforeunload',()=>leaveCurrentRoom());
 
-// MODALS + AVATAR CUSTOMIZATION
+// MODALS
 let dartInterval=null, avPreviewAnim=null, avRenderer=null, avScene=null, avCam=null, avPreviewMesh=null;
 function openModal(html,onBind){ state.modalOpen=true; $('modalContent').innerHTML=html; $('modalOverlay').style.display='flex'; if(document.pointerLockElement)document.exitPointerLock(); $('modalContent').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal); if(onBind)onBind(); }
 function closeModal(){ state.modalOpen=false; $('modalOverlay').style.display='none'; clearInterval(dartInterval); cancelAnimationFrame(avPreviewAnim); updateHUD(); }
@@ -706,22 +790,41 @@ function openAvatarModal(){
 }
 $('openAvatarStartBtn').onclick=e=>{e.stopPropagation();openAvatarModal();};
 
+function openTabakShopModal(){
+  openModal(`<h2>🚬 Tabakswinkel (Grevas Tobacco)</h2><p>Koop hier direct verse tabak, shag, pakjes peuken of hele sloffen!</p>
+    <div class="shop-item"><div><b>Pakje Tabak (10g)</b></div><button class="btn" data-t="tabak" data-q="10" data-p="15">Koop (€15)</button></div>
+    <div class="shop-item"><div><b>Grote Zak Shag / Tabak (30g)</b></div><button class="btn" data-t="tabak" data-q="30" data-p="38">Koop (€38)</button></div>
+    <div class="shop-item"><div><b>Pakje Peuken (à 10 stuks)</b></div><button class="btn" data-t="pakjes" data-q="1" data-p="12">Koop (€12)</button></div>
+    <div class="shop-item"><div><b>Slof Grevas Gold (5 pakjes)</b></div><button class="btn btn-green" data-t="sloffen" data-q="1" data-p="55">Koop (€55)</button></div>
+    <button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{
+    $('modalContent').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t,q=+b.dataset.q,p=+b.dataset.p;if(state.money<p){speakLine("Tabakswinkel","Niet genoeg geld!");return;}state.money-=p;state[t]+=q;playCash();updateHUD();saveGame();speakLine("Tabakswinkel","Alstublieft! Rook ze!");});
+  });
+}
+function openBeachbarModal(){
+  openModal(`<h2>🌴 Beachbar Costa Rica 🇨🇷</h2><p><i>¡Pura Vida Evinas! Geniet van een ijskoud drankje op Strand Horst!</i></p>
+    <div class="shop-item"><div><b>Costa Ricaanse Piña Colada</b></div><button class="btn btn-blue" data-q="1" data-p="6">Koop (€6)</button></div>
+    <div class="shop-item"><div><b>Tropical Mojito Mix (2x)</b></div><button class="btn btn-blue" data-q="2" data-p="11">Koop (€11)</button></div>
+    <div class="shop-item"><div><b>Koud Strandbiertje (Imperial)</b></div><button class="btn" data-q="1" data-p="4">Koop (€4)</button></div>
+    <button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{
+    $('modalContent').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=+b.dataset.q,p=+b.dataset.p;if(state.money<p){speakLine("Beachbar Costa Rica","Niet genoeg geld amigo!");return;}state.money-=p;state.drank+=q;playCash();selectSlot(3);updateHUD();saveGame();speakLine("Beachbar Costa Rica","¡Pura Vida! Druk op [4] en [F] om te drinken!");});
+  });
+}
 function openChineseShopModal(){
   openModal(`<h2>🥡 Afhaalchinees "De Gouden Draak"</h2><p><b>Ling Ling</b> achter de counter: <i>"Hallo Evinas! Druk na aankoop op <b>[5]</b> en <b>[F]</b>!"</i></p>${CHINEES_DISHES.map(d=>`<div class="shop-item"><div><b>${d.name}</b><div style="font-size:11.5px;color:#94a3b8;">In bezit: <span id="cnt_${d.key}">${state.chinees[d.key]||0}</span></div></div><button class="btn" data-dish="${d.key}" data-price="${d.price}">Bestel (€${d.price})</button></div>`).join('')}<button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{
     $('modalContent').querySelectorAll('[data-dish]').forEach(b=>b.onclick=()=>{const k=b.dataset.dish,p=+b.dataset.price,d=CHINEES_DISHES.find(x=>x.key===k);if(state.money<p){speakLine("Ling Ling","Niet genoeg geld!");return;}state.money-=p;state.chinees[k]=(state.chinees[k]||0)+1;$('cnt_'+k).textContent=state.chinees[k];playCash();selectSlot(4);updateHUD();saveGame();completeMission('chinees','Lekker eten gehaald bij Ling Ling!');speakLine("Ling Ling",`Alstublieft, 1x ${d.name}! Eet smakelijk!`);});
   });
 }
 function openCoffeeshopModal(){openModal(`<h2>Coffeeshop "De Groene Veluwe"</h2><div class="shop-item"><div><b>Wiet (1g Amnesia)</b></div><button class="btn btn-green" data-q="1" data-p="15">Koop (€15)</button></div><div class="shop-item"><div><b>Wiet Deal (3g White Widow)</b></div><button class="btn btn-green" data-q="3" data-p="40">Koop (€40)</button></div><button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{$('modalContent').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=+b.dataset.q,p=+b.dataset.p;if(state.money<p){speakLine("Coffeeshop","Geen geld!");return;}state.money-=p;state.wiet+=q;playCash();updateHUD();saveGame();});});}
-function openLiquorShopModal(){openModal(`<h2>Slijterij Ermelo</h2><div class="shop-item"><div><b>Flesje Pils</b></div><button class="btn" data-q="1" data-p="4">Koop (€4)</button></div><div class="shop-item"><div><b>6-Pack Bier</b></div><button class="btn" data-q="6" data-p="20">Koop (€20)</button></div><div class="shop-item"><div><b>Litouwse Wodka</b></div><button class="btn" data-q="3" data-p="12">Koop (€12)</button></div><button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{$('modalContent').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=+b.dataset.q,p=+b.dataset.p;if(state.money<p){speakLine("Drankwinkel","Geen geld!");return;}state.money-=p;state.drank+=q;playCash();updateHUD();saveGame();});});}
+function openLiquorShopModal(){openModal(`<h2>🍺 Bruine Kroeg 't Dorp</h2><p><i>Proost op André Hazes! Druk na aankoop op <b>[4]</b> en <b>[F]</b>.</i></p><div class="shop-item"><div><b>Vaasje Tapbier</b></div><button class="btn" data-q="1" data-p="4">Koop (€4)</button></div><div class="shop-item"><div><b>Meter Bier (6x)</b></div><button class="btn" data-q="6" data-p="20">Koop (€20)</button></div><div class="shop-item"><div><b>Jonge Jenever / Wodka</b></div><button class="btn" data-q="3" data-p="12">Koop (€12)</button></div><button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{$('modalContent').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=+b.dataset.q,p=+b.dataset.p;if(state.money<p){speakLine("Bruine Kroeg","Geen geld!");return;}state.money-=p;state.drank+=q;playCash();updateHUD();saveGame();});});}
 function openVakgarageModal(){openModal(`<h2>Vakgarage Verheul — Willem &amp; Sem</h2><p><i>"Zoek je een nette occasion?"</i></p><div class="shop-item"><div><b>Groene VW Golf</b></div><button class="btn" data-type="golf" data-p="200" data-col="#16a34a">Koop (€200)</button></div><div class="shop-item"><div><b>Rode GTI</b></div><button class="btn" data-type="gti" data-p="280" data-col="#dc2626">Koop (€280)</button></div><button class="btn btn-secondary" data-close>Sluiten</button>`,()=>{$('modalContent').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{const p=+b.dataset.p,tp=b.dataset.type,col=cssToHex(b.dataset.col);if(state.money<p){speakLine("Willem","Geen geld!");return;}state.money-=p;state.ownedCar=tp;playerCarMesh.children[0].material.color.setHex(col);playerCarMesh.children[1].material.color.setHex(col);playerCarMesh.visible=true;playerCarMesh.position.set(14.3,0,26.5);playerCarMesh.rotation.y=Math.PI;playCash();closeModal();completeMission('car','Auto gekocht bij Vakgarage Verheul!');speakLine("Willem","Hij staat klaar, druk op [E]!");saveGame();});});}
 
 function openDartsMinigame(){
   let tl=3, ms=0, js=40+Math.floor(Math.random()*55);
-  openModal(`<h2>🎯 Darten met Jermaine</h2><p><i>"Versla mijn <b>${js}</b>!"</i></p><canvas id="dartCanvas" width="260" height="260"></canvas><div style="text-align:center;font-weight:700" id="dartStatus">Score: 0 | Over: 3</div><div style="text-align:center;margin-top:8px"><button class="btn btn-secondary" data-close>Sluiten</button></div>`,()=>{
+  openModal(`<h2>🎯 Kroeg Darts met Jermaine Wattimena</h2><p><i>"Gezellig hier in de Bruine Kroeg naast André Hazes! Versla mijn <b>${js}</b>!"</i></p><canvas id="dartCanvas" width="260" height="260"></canvas><div style="text-align:center;font-weight:700" id="dartStatus">Score: 0 | Over: 3</div><div style="text-align:center;margin-top:8px"><button class="btn btn-secondary" data-close>Sluiten</button></div>`,()=>{
     const dc=$('dartCanvas'), ctx=dc.getContext('2d'), cx=130, cy=130; let ax=130, ay=130, hits=[], dtT=0;
     const draw=t=>{ctx.clearRect(0,0,260,260);ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(cx,cy,118,0,Math.PI*2);ctx.fill();for(let i=0;i<20;i++){const a1=(i/20)*Math.PI*2-Math.PI/20,a2=((i+1)/20)*Math.PI*2-Math.PI/20;ctx.fillStyle=i%2===0?'#1f2937':'#f5f0dc';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,102,a1,a2);ctx.closePath();ctx.fill();ctx.fillStyle=i%2===0?'#dc2626':'#16a34a';ctx.beginPath();ctx.arc(cx,cy,102,a1,a2);ctx.arc(cx,cy,92,a2,a1,true);ctx.fill();ctx.beginPath();ctx.arc(cx,cy,60,a1,a2);ctx.arc(cx,cy,50,a2,a1,true);ctx.fill();}ctx.fillStyle='#16a34a';ctx.beginPath();ctx.arc(cx,cy,16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);ctx.fill();hits.forEach(([x,y])=>{ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();});if(tl>0){ax=cx+Math.sin(t*2.8)*68;ay=cy+Math.cos(t*3.7)*58;ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(ax,ay,9,0,Math.PI*2);ctx.stroke();}};
     dartInterval=setInterval(()=>{dtT+=.03;draw(dtT);},30);
-    dc.onclick=()=>{if(tl<=0)return;tl--;hits.push([ax,ay]);const d=Math.hypot(ax-cx,ay-cy),pts=d<=7?50:d<=16?25:(d>=50&&d<=60)?60:(d>=92&&d<=102)?40:d<102?20:5;ms+=pts;playTone(300+pts*10,.08);if(tl>0)$('dartStatus').textContent=`+${pts}! Score: ${ms} | Over: ${tl}`;else{clearInterval(dartInterval);draw(dtT);if(ms>=js){state.money+=30;playCash();completeMission('darts','Jermaine verslagen!');$('dartStatus').innerHTML=`<span style="color:#4ade80">GEWONNEN (${ms} vs ${js}) +€30!</span>`;}else $('dartStatus').innerHTML=`<span style="color:#f87171">Verloren (${ms} vs ${js})</span>`;updateHUD();saveGame();}};
+    dc.onclick=()=>{if(tl<=0)return;tl--;hits.push([ax,ay]);const d=Math.hypot(ax-cx,ay-cy),pts=d<=7?50:d<=16?25:(d>=50&&d<=60)?60:(d>=92&&d<=102)?40:d<102?20:5;ms+=pts;playTone(300+pts*10,.08);if(tl>0)$('dartStatus').textContent=`+${pts}! Score: ${ms} | Over: ${tl}`;else{clearInterval(dartInterval);draw(dtT);if(ms>=js){state.money+=30;playCash();completeMission('darts','Jermaine verslagen in de Bruine Kroeg!');$('dartStatus').innerHTML=`<span style="color:#4ade80">GEWONNEN (${ms} vs ${js}) +€30!</span>`;}else $('dartStatus').innerHTML=`<span style="color:#f87171">Verloren (${ms} vs ${js})</span>`;updateHUD();saveGame();}};
   });
 }
 function openRollingMinigame(){
@@ -767,8 +870,8 @@ function useActiveItem(){
     if(state.joints<=0){speakLine("Evinas","Geen joints!");return;}
     state.joints--;state.jointPuffsLeft=4;vmJointTwist.visible=true;vmJointAsh.visible=vmJointEmber.visible=false;state.vmPhase='light_joint';state.vmTimer=0;playLighterClick();updateHUD();saveGame();mpBroadcastHeld();
   }else if(state.activeSlot===3){
-    if(state.drank<=0){speakLine("Evinas","Geen bier!");return;}
-    state.drank--;state.drunkLevel=Math.min(1,state.drunkLevel+.3);state.vmPhase='drink';state.vmTimer=0;playTone(360,.14);speakLine("Evinas","Lekker koud pilsje!");updateHUD();saveGame();mpBroadcastHeld();
+    if(state.drank<=0){speakLine("Evinas","Geen bier of cocktails!");return;}
+    state.drank--;state.drunkLevel=Math.min(1,state.drunkLevel+.3);state.vmPhase='drink';state.vmTimer=0;playTone(360,.14);speakLine("Evinas","Proost! Lekker drankje!");updateHUD();saveGame();mpBroadcastHeld();
   }else if(state.activeSlot===4){
     if(state.vmPhase==='eat')return; const av=CHINEES_DISHES.find(d=>(state.chinees[d.key]||0)>0);
     if(!av){speakLine("Evinas","Geen Chinees eten! Ga langs Ling Ling.");return;}
@@ -832,15 +935,15 @@ function updateHUD(){
   renderMissions(); updateViewModel();
 }
 function updateLocationBadge(){
-  const x=player.pos.x,z=player.pos.z; let loc="Dorpsplein Ermelo",sub="Fontein, Krijgers & MMA-Ring";
-  if(x>=-22&&x<=-6&&z<=-24&&z>=-37){loc="Huis van Evinas Grevas";sub=z>-30?"Ingang":"Slaaphoek (Bed, TV & Wasbak)";}
+  const x=player.pos.x,z=player.pos.z; let loc="Dorpsplein Ermelo",sub="Fontein & MMA-Ring";
+  if(x>=-22&&x<=-6&&z<=-24&&z>=-37){loc="Huis van Evinas Grevas";sub="Boven: Poolse Bovenburen (Marek & Kasia)";}
   else if(x>=-39&&x<=-25&&z<=-24&&z>=-37){loc="Afhaalchinees De Gouden Draak";sub="Ling Ling — Fu Yhang Hai, Nasi, Bami & Saté";}
-  else if(x>=4&&x<=22&&z<=-24&&z>=-38){loc="Sigarettenwinkel & Fabriek";sub="Loopband, Sloffen & Darts";}
+  else if(x>=4&&x<=22&&z<=-24&&z>=-38){loc="Fabriek & Tabakswinkel";sub="Loopband, Sloffen & Tabaksbalie";}
   else if(x>=24&&x<=38&&z>=-14&&z<=6){loc="Coffeeshop De Groene Veluwe";sub="Plantjes, Lampen & Rolltafel";}
-  else if(x<=-24&&x>=-38&&z>=-14&&z<=6){loc="Drankwinkel Ermelo";sub="Bierflesjes & Wodka";}
+  else if(x<=-24&&x>=-38&&z>=-14&&z<=6){loc="Bruine Kroeg 't Dorp";sub="André Hazes Live & Jermaine Darts";}
   else if(x>=-22&&x<=-6&&z>=24&&z<=36){loc="Dorpshuis Ermelo";sub="Woonkamer";}
   else if(x>=4&&x<=24&&z>=24&&z<=38){loc="Vakgarage Verheul";sub="Sem & Willem Verheul";}
-  else if(z>=40&&z<=55){loc="Strand Horst Ermelo";sub="Zandstrand, Parasols & Steiger";}
+  else if(z>=40&&z<=55){loc="Strand Horst Ermelo";sub="Beachbar Costa Rica 🇨🇷 & Zandstrand";}
   else if(z>55){loc="Steiger — Strand Horst";sub="Surfer Samuel op de golven!";}
   $('uiLoc').textContent=loc; $('uiSubLoc').textContent=sub;
 }
@@ -853,6 +956,7 @@ function animate(){
   for(const d of fountainDrops){const lt=(t*1.15+d.userData.phase)%1.25;d.position.set(d.userData.vx*lt,3.2+d.userData.vy*lt-4.2*lt*lt,d.userData.vz*lt);}
   if(foamLineMesh)foamLineMesh.position.z=54.8+Math.sin(t*1.8)*.45;
   for(const w of waveRibbons)w.mesh.position.z=w.baseZ+Math.sin(t*1.4+w.phase)*.65;
+  if(crFlagGroup)crFlagGroup.rotation.y=Math.sin(t*3.2)*.22;
   {
     const sa=t*.45, na=sa+.04, sx=Math.sin(sa)*12, sz=67.5+Math.sin(sa*2)*2.2;
     samuelSurfGroup.position.set(sx,.09+Math.sin(t*3.2)*.07,sz); samuelSurfGroup.lookAt(Math.sin(na)*12,samuelSurfGroup.position.y,67.5+Math.sin(na*2)*2.2);
@@ -860,6 +964,24 @@ function animate(){
     surfSprayTimer+=dt; if(surfSprayTimer>=.22){surfSprayTimer=0;const sp=new THREE.Mesh(smokeGeo,new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:.7}));sp.scale.setScalar(.5);sp.position.set(sx+(Math.random()-.5)*.35,.15,sz+(Math.random()-.5)*.35);sp.userData={vy:.3+Math.random()*.2,vx:(Math.random()-.5)*.3,vz:(Math.random()-.5)*.3,life:.85};scene.add(sp);smokeParticles.push(sp);}
   }
   lingLingMesh.userData.armR.rotation.x=-.35+Math.sin(t*2.4)*.18;
+
+  // André Hazes optreden + Poolse bovenburen
+  hazesMesh.position.y=0.45+Math.abs(Math.sin(t*4.5))*.04;
+  hazesMesh.userData.armR.rotation.x=-1.1+Math.sin(t*3.5)*.35;
+  hazesMesh.userData.armL.rotation.x=-.6+Math.cos(t*3)*.3;
+  marekMesh.userData.armR.rotation.x=-.4+Math.sin(t*4)*.3; kasiaMesh.userData.armL.rotation.x=-.4+Math.cos(t*3.5)*.3;
+  if(state.started&&!state.modalOpen){
+    hazesTimer+=dt;
+    if(hazesTimer>=9.5){hazesTimer=0;if(player.pos.x<=-22&&player.pos.z>=-16&&player.pos.z<=8)speakLine("André Hazes (Live)",hazesSongs[Math.floor(Math.random()*hazesSongs.length)]);}
+    polishTimer+=dt;
+    if(polishTimer>=9.0){polishTimer=0;if(player.pos.x>=-25&&player.pos.x<=-3&&player.pos.z<=-19&&player.pos.z>=-39){const[sp,ln]=polishLines[Math.floor(Math.random()*polishLines.length)];playTone(115,.1,'sine',.07);speakLine(sp+" (Boven!)",ln);}}
+  }
+
+  // Jermaine Darts in Bruine Kroeg
+  const dp=(t*.65)%1;
+  if(dp<.35){jermaineMesh.userData.armR.rotation.x=-2+dp*3.5;jermaineDart.position.set(-31.5,1.85+Math.sin(dp*Math.PI*2.8)*.15,2.3+dp*9.7);}
+  else{jermaineMesh.userData.armR.rotation.x=-.4;jermaineDart.position.set(-31.5+Math.cos(Math.floor(t*.65)*5)*.16,1.85+Math.sin(Math.floor(t*.65)*3)*.18,5.68);}
+  if(state.started&&!state.modalOpen){jermaineShoutTimer+=dt;if(jermaineShoutTimer>=11){jermaineShoutTimer=0;if(Math.hypot(player.pos.x+31.5,player.pos.z-2.5)<12)speakLine("Jermaine Wattimena",["Lekker darten bij André Hazes!","Wat willen jullie horen dan?!"][Math.floor(Math.random()*2)]);}}
 
   const aSpd=state.tabak>0?(.28+state.machines*.08):0;
   factoryMachines.forEach((m,i)=>{if(i<state.machines&&state.tabak>0)m.roller.rotation.x+=dt*4.5;});
@@ -875,11 +997,6 @@ function animate(){
   dripTimer+=dt; if(dripTimer>=.45){dripTimer=0;const dr=new THREE.Mesh(dripGeo,new THREE.MeshBasicMaterial({color:dripColors[Math.floor(Math.random()*4)],transparent:true,opacity:.9}));dr.rotation.x=-Math.PI/2;const wt=new THREE.Vector3();trolleyGroup.getWorldPosition(wt);dr.position.set(wt.x,.025,wt.z);dr.userData={life:10};scene.add(dr);paintDrips.push(dr);}
   for(let i=paintDrips.length-1;i>=0;i--){paintDrips[i].userData.life-=dt;paintDrips[i].material.opacity=Math.max(0,paintDrips[i].userData.life*.1);if(paintDrips[i].userData.life<=0){scene.remove(paintDrips[i]);paintDrips.splice(i,1);}}
   if(state.started&&!state.modalOpen){mevrouwShoutTimer+=dt;if(mevrouwShoutTimer>=12){mevrouwShoutTimer=0;if(Math.hypot(player.pos.x-mx,player.pos.z-mz)<13){playTone(1040,.12,'sine',.06);speakLine("Mevrouw","Oohhh mijn verf!!",true,1.85);}}}
-
-  const dp=(t*.65)%1;
-  if(dp<.35){jermaineMesh.userData.armR.rotation.x=-2+dp*3.5;jermaineDart.position.set(18+dp*10.2,1.85+Math.sin(dp*Math.PI*2.8)*.15,-25.4);}
-  else{jermaineMesh.userData.armR.rotation.x=-.4;jermaineDart.position.set(21.6,1.85+Math.sin(Math.floor(t*.65)*3)*.18,-25.4);}
-  if(state.started&&!state.modalOpen){jermaineShoutTimer+=dt;if(jermaineShoutTimer>=10){jermaineShoutTimer=0;if(Math.hypot(player.pos.x-18,player.pos.z+24)<16)speakLine("Jermaine Wattimena",["Wat willen jullie horen dan?!","Ga je ook gourmetten?!"][Math.floor(Math.random()*2)]);}}
 
   const fT=t%9;
   if(fT<5.2){omaKOAnnounced=false;connorMesh.rotation.set(0,Math.PI/2,0);connorMesh.position.set(13+Math.sin(t*2)*.25,.62,13+Math.cos(t*2)*.35);omaMesh.rotation.set(0,-Math.PI/2,0);omaMesh.position.set(14.8+Math.sin(t*2.5)*.2,.62,13+Math.sin(t*2)*.3);}
